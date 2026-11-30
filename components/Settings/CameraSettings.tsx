@@ -53,7 +53,7 @@ const CameraSettings = ( ) => {
 
     const fetchUserSettings = async ( ) => {
       const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( "UserSettingsRealm" );
+      const userSettings = realm.objects<State>( "UserSettingsRealm" );
       if ( isCurrent ) {
         setSettings( userSettings[0] );
       }

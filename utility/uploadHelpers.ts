@@ -278,7 +278,7 @@ const saveObservationToRealm = async ( observation: Observation, uri: string ): 
       }, true );
     } );
 
-    const latestObs = realm.objects( "UploadObservationRealm" ).filtered( `uuid == '${obsUUID}'` )[0];
+    const latestObs = realm.objects<Observation>( "UploadObservationRealm" ).filtered( `uuid == '${obsUUID}'` )[0];
     return uploadObservation( latestObs );
   } catch ( e ) {
     console.log( "couldn't save observation to UploadObservationRealm", e );

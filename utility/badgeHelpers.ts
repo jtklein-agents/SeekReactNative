@@ -43,7 +43,7 @@ const recalculateBadges = async ( ): Promise<void> => {
     const collectedTaxa = realm.objects( "TaxonRealm" );
     // it's better to loop through entire badge realm here;
     // looping through unearned badges only causes the loop not to complete when some badges are set to earned
-    const badges = realm.objects( "BadgeRealm" );
+    const badges = realm.objects<Badge>( "BadgeRealm" );
 
     badges.forEach( ( badge: Badge ) => {
       // this fixes a bug where earned was being set to false for all badges in setupBadges code
@@ -72,7 +72,7 @@ const deleteBadges = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
       const collectedTaxa = realm.objects( "TaxonRealm" );
-      const earnedBadges = realm.objects( "BadgeRealm" ).filtered( "earned == true" );
+      const earnedBadges = realm.objects<Badge>( "BadgeRealm" ).filtered( "earned == true" );
 
       earnedBadges.forEach( ( badge: Badge ) => {
         if ( !badge || badge.count === 0 ) { // check for !badge so realm doesn't catch error
@@ -157,11 +157,11 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
         let latestBadge: Badge;
         let latestLevel: Badge;
 
-        const earnedBadges = realm.objects( "BadgeRealm" ).filtered( "earned == true AND iconicTaxonName != null" );
+        const earnedBadges = realm.objects<Badge>( "BadgeRealm" ).filtered( "earned == true AND iconicTaxonName != null" );
         const badges = earnedBadges.sorted( "earnedDate", true );
 
         const speciesCount = realm.objects( "TaxonRealm" ).length;
-        const newestLevels = realm.objects( "BadgeRealm" )
+        const newestLevels = realm.objects<Badge>( "BadgeRealm" )
           .filtered( "earned == true AND iconicTaxonName == null" )
           .sorted( "count", true );
 

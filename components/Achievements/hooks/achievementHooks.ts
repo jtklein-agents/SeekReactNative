@@ -108,7 +108,7 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
     const fetchChallenges = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        const challenges = realm.objects( "ChallengeRealm" ).sorted( "availableDate", false );
+        const challenges = realm.objects<ChallengeBadge>( "ChallengeRealm" ).sorted( "availableDate", false );
         const badges = challenges.map( ( challenge ) => challenge );
         const badgesWithPlaceholders = createPlaceholderBadges( badges );
         setChallengeBadges( badgesWithPlaceholders );

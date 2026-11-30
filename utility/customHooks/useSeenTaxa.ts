@@ -22,7 +22,7 @@ const useSeenTaxa = ( id: number ) => {
     let isCurrent = true;
 
     Realm.open( realmConfig ).then( ( realm ) => {
-      const observations = realm.objects( "ObservationRealm" );
+      const observations = realm.objects<Observation>( "ObservationRealm" );
       const seen = observations.filtered( `taxon.id == ${id}` )[0];
 
       // seen is undefined when filtered realm is empty

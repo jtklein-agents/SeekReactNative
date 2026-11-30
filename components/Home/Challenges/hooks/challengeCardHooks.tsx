@@ -23,7 +23,7 @@ const useLatestChallenge = ( ) => {
   useEffect( ( ) => {
     const fetchLatestChallenge = ( ) => {
       Realm.open( realmConfig ).then( ( realm ) => {
-        const incompleteChallenges = realm.objects( "ChallengeRealm" )
+        const incompleteChallenges = realm.objects<ChallengeRealm>( "ChallengeRealm" )
           .filtered( "percentComplete != 100" )
           .sorted( "availableDate", true );
 
