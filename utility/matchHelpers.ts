@@ -9,6 +9,7 @@ const renderHeaderText = ( screenType: string, rank: number | undefined ): strin
   } else if ( screenType === "newSpecies" ) {
     headerText = "results.observed_species";
   } else if ( screenType === "commonAncestor" ) {
+    // unreachable: setScreenType only returns commonAncestor when rank is set
     if ( rank === undefined ) {
       headerText = "results.believe";
     } else if ( rank === 20 ) {
