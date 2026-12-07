@@ -16,7 +16,6 @@ const useSeenTaxa = ( id: number ) => {
 
       // seen is undefined when filtered realm is empty
       if ( isCurrent && seen !== undefined ) {
-        // TODO: make our Realm setup work with TS
         setSeenTaxa( seen );
       }
     } ).catch( ( e ) => console.log( "[DEBUG] Failed to open realm, error: ", e ) );
