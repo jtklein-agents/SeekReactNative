@@ -7,6 +7,7 @@ import { textStyles, viewStyles } from "../../styles/match/speciesNearby";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchSpeciesNearby } from "../../utility/apiCalls";
 import LoadingWheel from "../UIComponents/LoadingWheel";
+import type { NearbyTaxon } from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";
 import StyledText from "../UIComponents/StyledText";
@@ -18,7 +19,7 @@ interface Props {
 }
 
 const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
-  const [taxa, setTaxa] = useState<React.ComponentProps<typeof SpeciesNearbyList>["taxa"]>( [] );
+  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
 
