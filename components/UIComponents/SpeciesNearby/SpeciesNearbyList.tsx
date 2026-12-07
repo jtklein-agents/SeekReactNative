@@ -4,9 +4,8 @@ import { FlatList } from "react-native";
 import styles from "../../../styles/uiComponents/speciesNearby/speciesNearbyList";
 import EmptyList from "./EmptyList";
 import SpeciesImageCell from "./SpeciesImageCell";
+import type { ObservedTaxon } from "./SpeciesObservedCell";
 import SpeciesObservedCell from "./SpeciesObservedCell";
-
-type ObservedTaxon = React.ComponentProps<typeof SpeciesObservedCell>["item"];
 
 interface Taxon {
   id: number;
@@ -75,4 +74,5 @@ const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
   );
 };
 
+export type { Taxon as NearbyTaxon };
 export default SpeciesNearbyList;

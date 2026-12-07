@@ -12,6 +12,7 @@ import { fetchAllObservedTaxaIds, fetchUnobservedChallengeTaxaIds } from "../../
 import { useInternetStatus } from "../../../utility/customHooks";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
+import type { NearbyTaxon } from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../../UIComponents/SpeciesNearby/TapToLoad";
 import StyledText from "../../UIComponents/StyledText";
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
-  const [taxa, setTaxa] = useState<React.ComponentProps<typeof SpeciesNearbyList>["taxa"]>( [] );
+  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
   const [error, setError] = useState<string | null>( null );
