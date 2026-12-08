@@ -1,5 +1,5 @@
-// Shapes of the objects inaturalistjs resolves with from API v1, which has no `fields` param.
-// Only fields Seek reads are listed.
+// Shapes of the objects inaturalistjs resolves with. Only fields Seek reads are listed.
+// API v1 has no `fields` param; announcements go to the Rails app (writeApiURL) instead.
 
 export interface ApiOpts {
   api_token?: string;
@@ -146,6 +146,8 @@ export interface ApiSimilarSpeciesParams extends ApiParams {
 }
 
 export interface ApiAnnouncementsSearchParams extends ApiParams {
+  // comma-separated attribute names
+  fields?: string;
   placement?: string;
 }
 
