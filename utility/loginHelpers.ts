@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import inatjs from "inaturalistjs";
 
+import type { INatProfile } from "../components/Providers/UserLoginProvider";
 import { fetchJSONWebToken } from "./tokenHelpers";
 
 const checkIsEmailValid = ( email: string ): boolean => {
@@ -54,13 +55,6 @@ const formatError = ( error: string ): string => {
   return newError || error;
 };
 
-// the user record returned by the iNaturalist API
-interface INatProfile {
-  login: string;
-  icon_url: string | null;
-  roles?: string[];
-}
-
 const fetchUserProfile = async ( login: string ): Promise<INatProfile | null> => {
   try {
     const apiToken = await fetchJSONWebToken( login );
@@ -72,7 +66,6 @@ const fetchUserProfile = async ( login: string ): Promise<INatProfile | null> =>
   }
 };
 
-export type { INatProfile };
 export {
   checkIsEmailValid,
   fetchAccessToken,

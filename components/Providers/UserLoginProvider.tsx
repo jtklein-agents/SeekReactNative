@@ -5,8 +5,14 @@ import Realm from "realm";
 import realmConfig from "../../models";
 import LoginRealm from "../../models/LoginRealm";
 import { setupChallenges } from "../../utility/challengeHelpers";
-import type { INatProfile } from "../../utility/loginHelpers";
 import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
+
+// the user record returned by the iNaturalist API
+export interface INatProfile {
+  login: string;
+  icon_url: string | null;
+  roles?: string[];
+}
 
 interface UserProfile {
   // nullable because they are read back from optional LoginRealm fields
