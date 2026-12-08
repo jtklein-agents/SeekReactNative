@@ -1,4 +1,4 @@
-import type { NearbyTaxon } from "../components/UIComponents/SpeciesNearby/SpeciesNearbyList";
+import type { NearbyTaxon } from "../components/Providers/SpeciesNearbyProvider";
 import i18n from "../i18n";
 import EnvConfig from "./envConfig";
 import { createJwtToken } from "./helpers";
