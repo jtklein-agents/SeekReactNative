@@ -1,7 +1,16 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class NotificationRealm extends Realm.Object {
+class NotificationRealm extends Realm.Object<NotificationRealm> {
+  declare title: string;
+  declare message: string;
+  declare iconName: string | null;
+  declare nextScreen: string;
+  declare challengeIndex: number | null;
+  declare index: number;
+  declare seen: boolean;
+  declare viewed: boolean;
+
   static schema: ObjectSchema = {
     name: "NotificationRealm",
     primaryKey: "index",

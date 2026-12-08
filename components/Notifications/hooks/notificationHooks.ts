@@ -21,7 +21,6 @@ const useFetchNotifications = ( ) => {
     const fetchNotifications = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        // NotificationRealm declares no fields yet, so the model class would type nothing.
         // Kept as live objects, not POJOs: tapping a card marks it seen in Realm and the dot reads item.seen.
         const notificationList = realm.objects<Notification>( "NotificationRealm" ).sorted( "index", true );
         setNotifications( Array.from( notificationList ) );
