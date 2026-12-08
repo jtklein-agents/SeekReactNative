@@ -1,11 +1,13 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import type { NotificationScreen } from "../utility/dictionaries/notificationDict";
+
 class NotificationRealm extends Realm.Object<NotificationRealm> {
   declare title: string;
   declare message: string;
   declare iconName: string | null;
-  declare nextScreen: string;
+  declare nextScreen: NotificationScreen;
   declare challengeIndex: number | null;
   declare index: number;
   declare seen: boolean;
