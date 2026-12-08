@@ -3,14 +3,14 @@ import type { PropsWithChildren} from "react";
 import React, { useState } from "react";
 
 import { useLocationName } from "../../utility/customHooks";
+import type { NearbyTaxon } from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 
 interface SpeciesNearbyState {
   latitude: number | null;
   longitude: number | null;
   taxaType: string;
-  // TODO: what type here?
   // Result of query to: EnvConfig.apiURL/taxa/nearby
-  taxa: any[];
+  taxa: NearbyTaxon[];
   isConnected: boolean | null;
 }
 interface SpeciesNearby extends SpeciesNearbyState {

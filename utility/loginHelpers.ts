@@ -54,7 +54,14 @@ const formatError = ( error: string ): string => {
   return newError || error;
 };
 
-const fetchUserProfile = async ( login: string ): Promise<any> => {
+// the user record returned by the iNaturalist API
+interface INatProfile {
+  login: string;
+  icon_url: string | null;
+  roles?: string[];
+}
+
+const fetchUserProfile = async ( login: string ): Promise<INatProfile | null> => {
   try {
     const apiToken = await fetchJSONWebToken( login );
     const options = { api_token: apiToken };
@@ -65,6 +72,7 @@ const fetchUserProfile = async ( login: string ): Promise<any> => {
   }
 };
 
+export type { INatProfile };
 export {
   checkIsEmailValid,
   fetchAccessToken,

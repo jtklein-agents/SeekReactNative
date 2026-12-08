@@ -34,7 +34,7 @@ interface Props {
 }
 
 const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
-  const getItemLayout = useCallback( ( data: any, index: number ) => (
+  const getItemLayout = useCallback( ( data: ArrayLike<Taxon | ObservedTaxon> | null | undefined, index: number ) => (
     // skips measurement of dynamic content for faster loading
     {
       length: ( 28 + 108 ),

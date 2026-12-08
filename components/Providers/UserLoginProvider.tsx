@@ -3,7 +3,9 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import Realm from "realm";
 
 import realmConfig from "../../models";
+import LoginRealm from "../../models/LoginRealm";
 import { setupChallenges } from "../../utility/challengeHelpers";
+import type { INatProfile } from "../../utility/loginHelpers";
 import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
 
 interface UserProfile {
@@ -20,13 +22,6 @@ interface UserContextValue {
   updateLogin: ( ) => Promise<void>;
 }
 
-// the user record returned by the iNaturalist API
-interface INatProfile {
-  login: string;
-  icon_url: string | null;
-  roles?: string[];
-}
-
 const UserContext = createContext<UserContextValue | undefined>( undefined );
 
 const UserLoginProvider = ( { children }: PropsWithChildren ) => {
@@ -41,10 +36,10 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   };
 
   // profile is null when offline
-  const updateSavedLogin = useCallback( async ( profile: INatProfile | null, token: string ): Promise<any> => {
+  const updateSavedLogin = useCallback( async ( profile: INatProfile | null, token: string ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
 
       if ( profile === null ) {
         return savedLogin;
@@ -100,7 +95,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
     } else {
       // profile is null when no internet
       const profile = await fetchUserProfile( token );
-      const savedLogin = await updateSavedLogin( profile, token );
+      const savedLogin = ( await updateSavedLogin( profile, token ) )!;
 
       const profileObj = {
         login: savedLogin[0].username,

@@ -14,6 +14,7 @@ import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import createUserAgent from "../../../utility/userAgent";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
+import type { NearbyTaxon } from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import StyledText from "../../UIComponents/StyledText";
 import LocationPicker from "./LocationPicker";
@@ -188,7 +189,7 @@ const SpeciesNearby = ( ) => {
 
       fetch( `${site}?${queryString}`, options )
         .then( response => response.json( ) )
-        .then( ( { results }: { results: { taxon: any }[] } ) => {
+        .then( ( { results }: { results: { taxon: NearbyTaxon }[] } ) => {
           const newTaxa = results.map( r => r.taxon );
           setSpeciesNearby( {
             ...speciesNearby,
