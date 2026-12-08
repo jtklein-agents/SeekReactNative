@@ -1,12 +1,11 @@
-// Shapes of the objects inaturalistjs resolves with, as Seek requests them (default fields,
-// no `fields` param). Only fields Seek reads are listed.
+// Shapes of the objects inaturalistjs resolves with from API v1, which has no `fields` param.
+// Only fields Seek reads are listed.
 
 export interface ApiOpts {
   api_token?: string;
 }
 
 export interface ApiParams {
-  fields?: string | object;
   locale?: string;
   page?: number;
   per_page?: number;
