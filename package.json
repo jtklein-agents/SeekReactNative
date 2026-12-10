@@ -14,7 +14,7 @@
     "lint": "npm run lint:eslint",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test",
-    "lint:eslint": "eslint .",
+    "lint:eslint": "eslint . --max-warnings 0",
     "lint:staged": "npx lint-staged",
     "test": "npm run test:integration && npm run test:unit",
     "test:unit": "TZ=UTC jest tests/unit tests/helpers",
