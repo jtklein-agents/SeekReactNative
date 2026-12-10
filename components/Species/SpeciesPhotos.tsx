@@ -44,6 +44,7 @@ const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
       <View key={`image${photo.medium_url}`}>
         <Image source={{ uri: photo.medium_url }} style={imageStyles.image} />
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={showLicense}
           style={viewStyles.ccButton}
         >

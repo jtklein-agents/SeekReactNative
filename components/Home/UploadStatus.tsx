@@ -129,6 +129,8 @@ const UploadStatus = ( {
     <View style={viewStyles.container}>
       {successfulUploads > 0 && (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t( "accessibility.close" )}
           onPress={closeCard}
           style={viewStyles.closeButton}
         >
