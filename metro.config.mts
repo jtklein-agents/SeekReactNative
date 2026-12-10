@@ -1,21 +1,22 @@
-const { getDefaultConfig, mergeConfig } = require( "@react-native/metro-config" );
-const { withRozenite } = require( "@rozenite/metro" );
-const {
-  withRozeniteRequireProfiler,
-} = require( "@rozenite/require-profiler-plugin/metro" );
-const { bundleModeMetroConfig } = require( "react-native-worklets/bundleMode" );
+import type { MetroConfig } from "@react-native/metro-config";
+import { getDefaultConfig, mergeConfig } from "@react-native/metro-config";
+import { withRozenite } from "@rozenite/metro";
+import { withRozeniteRequireProfiler } from "@rozenite/require-profiler-plugin/metro";
+import { createRequire } from "module";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Metro imports this file as an ES module, which has no __dirname
+const projectRoot = path.dirname( fileURLToPath( import.meta.url ) );
+// bundleMode is a CommonJS folder with no package exports, which an ES module import cannot resolve
+const { bundleModeMetroConfig } = createRequire( import.meta.url )( "react-native-worklets/bundleMode" );
 
 const {
   resolver: { sourceExts },
-} = getDefaultConfig();
+} = getDefaultConfig( projectRoot );
 
-/**
- * Metro configuration for React Native
- * https://reactnative.dev/docs/metro
- *
- * @type {import('@react-native/metro-config').MetroConfig}
- */
-const config = {
+// Metro configuration for React Native: https://reactnative.dev/docs/metro
+const config: MetroConfig = {
   resolver: {
     sourceExts:
       process.env.MOCK_MODE === "e2e"
@@ -69,8 +70,8 @@ const config = {
   },
 };
 
-module.exports = withRozenite(
-  mergeConfig( getDefaultConfig( __dirname ), bundleModeMetroConfig, config ),
+export default withRozenite(
+  mergeConfig( getDefaultConfig( projectRoot ), bundleModeMetroConfig, config ),
   {
     enabled: process.env.WITH_ROZENITE === "true",
     enhanceMetroConfig: ( _config ) => withRozeniteRequireProfiler( _config ),

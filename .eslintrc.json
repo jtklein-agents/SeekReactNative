@@ -111,7 +111,7 @@
   },
   "overrides": [
     {
-      "files": ["*.ts", "*.tsx"],
+      "files": ["*.ts", "*.tsx", "*.mts"],
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/switch-exhaustiveness-check": [
@@ -121,18 +121,6 @@
             "requireDefaultForNonUnion": false
           }
         ]
-      }
-    },
-    {
-      "files": ["*.js", "*.jsx"],
-      "rules": {
-        "@typescript-eslint/consistent-type-definitions": "off",
-        "@typescript-eslint/consistent-type-imports": "off",
-        "@typescript-eslint/no-require-imports": "off",
-        "@typescript-eslint/no-unsafe-function-type": "off",
-        "@typescript-eslint/no-wrapper-object-types": "off",
-        "@stylistic/member-delimiter-style": "off",
-        "import/consistent-type-specifier-style": "off"
       }
     },
     {
