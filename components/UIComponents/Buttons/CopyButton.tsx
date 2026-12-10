@@ -26,6 +26,7 @@ const CopyButton = ( { stringToCopy, children, handleHighlight }: Props ) => {
 
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={copyToClipboard}
       style={viewStyles.pressableArea}
     >

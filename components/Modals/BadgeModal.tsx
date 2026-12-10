@@ -108,6 +108,8 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
 
   const renderBulletsAndSmallImages = ( ) => [0, 1, 2].map( ( item, index ) => (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={i18n.t( badges[item].intlName )}
       key={item}
       onPress={() => scroll( index )}
     >
