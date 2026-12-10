@@ -51,9 +51,7 @@ const useFocusTap = (
 
   const tapToFocus = useMemo( ( ) => Gesture.Tap( )
     .runOnJS( true )
-    // onFocus reads cameraRef only when a tap fires, never during render;
-    // the compiler cannot see that a gesture builder stores the callback
-    // eslint-disable-next-line react-hooks/refs
+    // eslint-disable-next-line react-hooks/refs -- onFocus reads cameraRef only when a tap fires; the compiler cannot see that the gesture builder stores it
     .onStart( onFocus ), [onFocus] );
 
   return {

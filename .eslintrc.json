@@ -61,6 +61,9 @@
       }
     ],
     "comma-dangle": [2, "always-multiline"],
+    // every suppression states why, after "--" on the directive itself
+    "eslint-comments/require-description": 2,
+    "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
     "import/no-extraneous-dependencies": [2, {}],
     "lodash/import-scope": 2,
