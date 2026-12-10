@@ -112,8 +112,6 @@
   "overrides": [
     {
       "files": ["*.ts", "*.tsx"],
-      // mocks are outside tsconfig, so they cannot be linted with type information
-      "excludedFiles": ["**/__mocks__/**"],
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/switch-exhaustiveness-check": [
