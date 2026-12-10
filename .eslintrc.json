@@ -124,6 +124,13 @@
       }
     },
     {
+      // Metro loads its config with require(); the file stays CommonJS
+      "files": ["metro.config.js"],
+      "rules": {
+        "@typescript-eslint/no-require-imports": "off"
+      }
+    },
+    {
       "files": ["**/__mocks__/**/*", "**/*mock*", "**/*.mock.*"],
       "rules": {
         "@typescript-eslint/no-require-imports": "off"

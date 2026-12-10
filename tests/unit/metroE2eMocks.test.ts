@@ -3,10 +3,10 @@ import { existsSync } from "fs";
 
 const E2E_MOCK = ".e2e-mock.";
 
-// Load the config through metro-config in plain Node, as Metro does
+// Metro's config loads in plain Node, not the React Native Jest environment
 const loadE2eSourceExts = (): string[] => JSON.parse( execFileSync(
   "node",
-  ["-e", "require( \"metro-config\" ).loadConfig().then( c => console.log( JSON.stringify( c.resolver.sourceExts ) ) )"],
+  ["-e", "require( \"./metro.config.js\" )().then( c => console.log( JSON.stringify( c.resolver.sourceExts ) ) )"],
   { encoding: "utf8", env: { ...process.env, MOCK_MODE: "e2e" } },
 ) ) as string[];
 
