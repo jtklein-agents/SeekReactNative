@@ -89,7 +89,7 @@ describe( "Announcements", () => {
     test( "should not show dismiss button", async () => {
         render( <Announcements /> );
 
-        await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
+        await screen.findByTestId( "announcements-webview" );
 
         const text = screen.queryByText( "DISMISS" );
         expect( text ).toBeNull();

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import ObsList from "../../../../components/Observations/ObsList";
 
@@ -93,6 +93,7 @@ describe( "ObsList", () => {
       />
     );
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     expect( screen ).toMatchSnapshot();
   } );
