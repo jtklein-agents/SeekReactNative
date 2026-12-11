@@ -4,7 +4,7 @@ Rules no tool checks. Run `npm run check` before you commit; lint, the type-chec
 
 ## Name things in the domain language
 
-Issues, tests and code use the terms in `GLOSSARY.md`. Decisions are recorded in `docs/adr/`; read the ones that touch your area.
+Issues, tests and code use the terms in `GLOSSARY.md`.
 
 ## Boundaries
 
