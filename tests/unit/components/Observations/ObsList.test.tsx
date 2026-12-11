@@ -1,5 +1,5 @@
 import React from "react";
-import { flushAnimationFrame, render, screen, showTwoFlashListRows } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import ObsList from "../../../../components/Observations/ObsList";
 
@@ -82,7 +82,6 @@ const containerID = "observations-list";
 
 describe( "ObsList", () => {
   test( "should render correctly", async () => {
-    showTwoFlashListRows( );
     render(
       <ObsList
         fetchFilteredObservations={() => jest.fn()}

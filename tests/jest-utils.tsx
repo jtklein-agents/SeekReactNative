@@ -1,4 +1,3 @@
-import { measureItemLayout } from "@shopify/flash-list/dist/recyclerview/utils/measureLayout";
 import type { RenderOptions } from "@testing-library/react-native";
 import { act, render } from "@testing-library/react-native";
 import type { PropsWithChildren, ReactElement } from "react";
@@ -53,13 +52,7 @@ const flushAnimationFrame = ( ) => act( ( ) => new Promise<void>( ( resolve ) =>
   requestAnimationFrame( ( ) => resolve( ) );
 } ) );
 
-// FlashList's jest setup mocks a 900px viewport and draws 250px beyond each edge;
-// 1000px rows mean exactly two rows fall inside, which keeps list snapshots small
-const showTwoFlashListRows = ( ) => {
-  jest.mocked( measureItemLayout ).mockReturnValue( { x: 0, y: 0, width: 100, height: 1000 } );
-};
-
-export { flushAnimationFrame, showTwoFlashListRows };
+export { flushAnimationFrame };
 
 // re-export everything
 export * from "@testing-library/react-native";

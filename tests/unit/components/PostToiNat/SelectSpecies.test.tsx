@@ -1,5 +1,5 @@
 import React from "react";
-import { flushAnimationFrame, render, screen, showTwoFlashListRows } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import SelectSpecies from "../../../../components/PostToiNat/SelectSpecies";
 
@@ -22,7 +22,6 @@ const containerID = "select-species-container";
 
 describe( "SelectSpecies", () => {
   test( "should render correctly", async () => {
-    showTwoFlashListRows( );
     renderScreen();
 
     const container = await screen.findByTestId( containerID );
