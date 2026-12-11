@@ -15,7 +15,7 @@ import type { ObservationPOJO } from "../../models/ObservationRealm";
 import type { TaxonPOJO } from "../../models/TaxonRealm";
 import styles from "../../styles/observations/obsCard";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
-import { setRoute, StoredRoutes } from "../../utility/helpers";
+import { setRoute,StoredRoutes } from "../../utility/deviceSettings";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import SpeciesCard from "../UIComponents/SpeciesCard";
