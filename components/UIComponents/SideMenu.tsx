@@ -7,7 +7,7 @@ import logoImages from "../../assets/logos";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { imageStyles, textStyles, viewStyles } from "../../styles/uiComponents/sideMenu";
-import { setRoute,StoredRoutes } from "../../utility/deviceSettings";
+import { setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { capitalizeNames } from "../../utility/helpers";
 import StyledText from "./StyledText";
 

@@ -13,7 +13,7 @@ import assertNever from "../../utility/assertNever";
 import { checkForNewBadges } from "../../utility/badgeHelpers";
 import { checkForChallengesCompleted } from "../../utility/challengeHelpers";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
-import { setChallengeProgress, setRoute,StoredRoutes } from "../../utility/deviceSettings";
+import { setChallengeProgress, setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { fetchNumberSpeciesSeen } from "../../utility/helpers";
 import { showStoreReview } from "../../utility/reviewHelpers";
 import ChallengeEarnedModal from "../Modals/ChallengeEarnedModal";

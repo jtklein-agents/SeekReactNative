@@ -24,7 +24,9 @@
     "simple-import-sort"
   ],
   "rules": {
+    "@stylistic/comma-spacing": 2,
     "@stylistic/member-delimiter-style": 2,
+    "@stylistic/object-curly-spacing": [2, "always"],
     "@typescript-eslint/array-type": [
       2,
       {
