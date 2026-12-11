@@ -147,8 +147,9 @@ const Observations = ( ) => {
     return unsubscribe;
   } );
 
-  const deleteObservation = async ( id: number ) => {
-    await removeFromCollection( id );
+  const deleteObservation = ( id: number ) => {
+    // shortcut: removeFromCollection doesn't return its Realm write, so the refetch can race the delete; return the promise and await it to fix
+    removeFromCollection( id );
     setObservations( [] );
     fetchObservations( );
   };

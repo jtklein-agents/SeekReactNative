@@ -25,11 +25,11 @@ describe( "Camera test", () => {
     const speciesNearby = element( by.text( "SPECIES NEARBY" ) );
     await waitFor( speciesNearby ).toBeVisible().withTimeout( TIMEOUT );
     // Navigate to the camera screen
-    const cameraButton = await element( by.id( "openCameraButton" ) );
+    const cameraButton = element( by.id( "openCameraButton" ) );
     await waitFor( cameraButton ).toBeVisible().withTimeout( TIMEOUT );
     await cameraButton.tap();
     // Close warning modal
-    const warningContinue = await element( by.id( "warningContinue" ) );
+    const warningContinue = element( by.id( "warningContinue" ) );
     await waitFor( warningContinue ).toBeVisible().withTimeout( TIMEOUT );
     await warningContinue.tap();
     // Check that the mocked cv suggestion is visible

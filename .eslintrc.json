@@ -126,6 +126,7 @@
       "files": ["*.ts", "*.tsx", "*.mts"],
       "parserOptions": { "projectService": true },
       "rules": {
+        "@typescript-eslint/await-thenable": 2,
         "@typescript-eslint/switch-exhaustiveness-check": [
           2,
           {
