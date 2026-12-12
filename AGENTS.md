@@ -11,7 +11,7 @@ Issues, tests and code use the terms in `GLOSSARY.md`.
 Three modules own the outside world. New code that crosses a boundary goes in the module, as a domain operation (for example "observations for year", not a query):
 
 - **API module** (`api/`): iNaturalist API calls and the JSON web token, returning parsed, typed results. Some calls still live in `utility/` and components; add new ones to `api/`.
-- **Local collection module**: the only code that opens Realm. Not extracted yet; until it is, add Realm access to `utility/`, never to a component.
+- **Local collection module** (`localCollection/`): the only code that opens Realm, returning plain values, not Realm objects. Some Realm access still lives in `utility/` and components; add new operations to `localCollection/`.
 - **Device settings module** (`utility/deviceSettings.ts`).
 
 Add a seam only at one of these boundaries or for a native module.
