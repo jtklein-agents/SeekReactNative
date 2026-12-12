@@ -1,5 +1,3 @@
-import type os from "os";
-import type path from "path";
 import Realm from "realm";
 
 import {
@@ -18,15 +16,7 @@ import TaxonRealm from "../../../models/TaxonRealm";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => {
-  const actual = jest.requireActual<{ default: Realm.Configuration }>( "../../../models" );
-  const { tmpdir } = jest.requireActual<typeof os>( "os" );
-  const { join } = jest.requireActual<typeof path>( "path" );
-  return {
-    __esModule: true,
-    default: { ...actual.default, inMemory: true, path: join( tmpdir(), `localCollection-challenges-${process.pid}-${Date.now()}.realm` ) },
-  };
-} );
+jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 
