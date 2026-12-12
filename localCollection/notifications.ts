@@ -41,7 +41,7 @@ const createNotification = ( type: string, challengeIndex?: number ) => {
 
 const markNotificationAsSeen = ( index: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notification = realm.objects( NotificationRealm ).filtered( `index == ${index}` )[0];
+    const notification = realm.objects( NotificationRealm ).filtered( "index == $0", index )[0];
     realm.write( () => {
       notification.seen = true;
     } );
@@ -68,7 +68,7 @@ const markNotificationsAsViewed = () => {
 
 // for the challenges setup, which already holds the realm open in a write
 const isDuplicateNotification = ( realm: Realm, i: number ): boolean => realm.objects( NotificationRealm )
-  .filtered( `title == "notifications.new_challenge" AND challengeIndex == ${i}` ).length > 0;
+  .filtered( "title == $0 AND challengeIndex == $1", "notifications.new_challenge", i ).length > 0;
 
 export {
   createNotification,

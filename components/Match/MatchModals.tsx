@@ -8,6 +8,7 @@ import Modal from "react-native-modal";
 
 import { checkForNewBadges } from "../../localCollection/badges";
 import { checkForChallengesCompleted } from "../../localCollection/challenges";
+import { speciesCount } from "../../localCollection/observations";
 import { showStoreReview } from "../../localCollection/reviews";
 import type { BadgePOJO } from "../../models/BadgeRealm";
 import type { ChallengePOJO } from "../../models/ChallengeRealm";
@@ -15,7 +16,6 @@ import type { Observation } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { setChallengeProgress, setRoute, StoredRoutes } from "../../utility/deviceSettings";
-import { fetchNumberSpeciesSeen } from "../../utility/helpers";
 import ChallengeEarnedModal from "../Modals/ChallengeEarnedModal";
 import FlagModal from "../Modals/FlagModal";
 import LevelModal from "../Modals/LevelModal";
@@ -157,8 +157,8 @@ const MatchModals = ( {
 
   useEffect( ( ) => {
     if ( levelModal ) {
-      fetchNumberSpeciesSeen( ).then( ( speciesCount ) => {
-        if ( speciesCount === 30 || speciesCount === 75 ) {
+      speciesCount( ).catch( ( ) => 0 ).then( ( count ) => {
+        if ( count === 30 || count === 75 ) {
           // trigger review at 30 and 75 species
           showStoreReview( );
         }

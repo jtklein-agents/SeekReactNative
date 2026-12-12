@@ -6,13 +6,12 @@ import ChallengeRealm, { challengeToPOJO } from "../models/ChallengeRealm";
 import type { ObservationPOJO } from "../models/ObservationRealm";
 import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
 import TaxonRealm from "../models/TaxonRealm";
-import { calculatePercent, calculateTaxaSeenPerMission, setChallengeDetails, showAdminAlert } from "../utility/challengeHelpers";
-import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth } from "../utility/dateHelpers";
+import { calculatePercent, calculateTaxaSeenPerMission, setChallengeDetails } from "../utility/challengeHelpers";
+import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth, yearRange } from "../utility/dateHelpers";
 import { getChallengeProgress, getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../utility/deviceSettings";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import missionsDict from "../utility/dictionaries/missionsDict";
 import { createNotification, isDuplicateNotification } from "./notifications";
-import { yearRange } from "./observations";
 
 // oldest first
 const challenges = async ( ): Promise<ChallengePOJO[]> => {
@@ -131,7 +130,8 @@ const updateChallengePercentages = ( started: ChallengeRealm ): void => {
   started.percentComplete = newPercent;
 
   if ( prevPercent < newPercent ) {
-    setChallengeProgress( started.index );
+    // runs inside a synchronous Realm write, so it cannot be awaited
+    void setChallengeProgress( started.index );
   }
 
   checkForChallengeComplete( newPercent, started );
@@ -165,12 +165,12 @@ const recalculateChallenges = (): Promise<void> => {
   } );
 };
 
-const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
+// true when it added a challenge not yet available, which only admins get
+const setupChallenges = async ( isAdmin: boolean ): Promise<boolean> => {
+  let upcomingAdded = false;
   try {
     const realm = await Realm.open( realmConfig );
     const dict = Object.keys( challengesDict );
-    // Used to show the admin alert only once
-    let adminAlertShown = false;
 
     realm.write( ( ) => {
       dict.forEach( ( challengesType: string, i: number ) => {
@@ -182,9 +182,8 @@ const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
         if ( isAvailable || process.env.NODE_ENV === "development" || isAdmin ) {
           const { logo, secondLogo, sponsorName } = setChallengeDetails( available.availableDate );
 
-          if ( isAdmin && isDateInFuture( available.availableDate ) && !adminAlertShown ) {
-            showAdminAlert( );
-            adminAlertShown = true;
+          if ( isAdmin && isDateInFuture( available.availableDate ) ) {
+            upcomingAdded = true;
           }
 
           realm.create( ChallengeRealm, {
@@ -218,6 +217,7 @@ const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
   } catch ( e ) {
     console.log( "[DEBUG] Failed to setup challenges: ", e );
   }
+  return upcomingAdded;
 };
 
 // stores the challenges completed before an observation is added, so checkForChallengesCompleted can tell what is new
@@ -227,7 +227,7 @@ const checkNumberOfChallengesCompleted = (): void => {
       const completed = realm.objects( ChallengeRealm ).filtered( "startedDate != null AND percentComplete == 100" ).length;
 
       setChallengesCompleted( completed.toString() );
-      recalculateChallenges();
+      void recalculateChallenges();
     } ).catch( ( e ) => {
       console.log( e, "error checking number of badges earned" );
     } );
@@ -248,7 +248,7 @@ const checkForChallengesCompleted = async ( ): Promise<{
 
     const challengeInProgress = challengeProgressIndex !== null
       ? realm.objects( ChallengeRealm )
-        .filtered( `index == ${Number( challengeProgressIndex )} AND percentComplete != 100` )[0]
+        .filtered( "index == $0 AND percentComplete != 100", Number( challengeProgressIndex ) )[0]
       : undefined;
     const challengeComplete = completed.length > Number( prevChallengesCompleted ) ? completed[0] : undefined;
 

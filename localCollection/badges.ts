@@ -102,7 +102,7 @@ const recalculateBadges = async ( ): Promise<void> => {
 
       if ( badge.iconicTaxonId !== 0 ) {
         // species badges
-        const collectionLength = collectedTaxa.filtered( `iconicTaxonId == ${badge.iconicTaxonId}` ).length;
+        const collectionLength = collectedTaxa.filtered( "iconicTaxonId == $0", badge.iconicTaxonId ).length;
         checkBadgeEarned( realm, badge, collectionLength );
       } else {
         // level badges
@@ -127,7 +127,7 @@ const deleteBadges = (): Promise<void> => {
         }
 
         if ( badge.iconicTaxonId !== 0 ) {
-          const collectionLength = collectedTaxa.filtered( `iconicTaxonId == ${badge.iconicTaxonId}` ).length;
+          const collectionLength = collectedTaxa.filtered( "iconicTaxonId == $0", badge.iconicTaxonId ).length;
 
           if ( collectionLength < badge.count ) {
             deleteBadge( realm, badge );
@@ -165,7 +165,7 @@ const setupBadges = ( ): void => {
         }
       } );
     } );
-    recalculateBadges( );
+    void recalculateBadges( );
   } ).catch( ( err ) => {
     console.log( "[DEBUG] Failed to setup badges, error: ", JSON.stringify( err ) );
   } );
@@ -177,7 +177,7 @@ const checkNumberOfBadgesEarned = (): void => {
     .then( ( realm: Realm ) => {
       const earned = realm.objects( BadgeRealm ).filtered( "earned == true AND iconicTaxonName != null" ).length;
       setBadgesEarned( earned.toString() );
-      recalculateBadges();
+      void recalculateBadges();
     } ).catch( ( e ) => {
       console.log( e, "error checking number of badges earned" );
     } );

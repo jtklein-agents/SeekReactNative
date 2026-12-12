@@ -7,7 +7,7 @@ import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm"
 import PhotoRealm from "../models/PhotoRealm";
 import TaxonRealm from "../models/TaxonRealm";
 import type { ObservationImage } from "../types/domain";
-import { formatShortMonthDayYear, setISOTime } from "../utility/dateHelpers";
+import { formatShortMonthDayYear, setISOTime, yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
 import { createBackupUri, deleteFile } from "../utility/photoHelpers";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badges";
@@ -23,9 +23,6 @@ const observations = async ( search: string = "" ): Promise<ObservationPOJO[]> =
   }
   return results.sorted( "date", true ).map( observationToPOJO );
 };
-
-// local time; the range stops at Dec 31 23:59:59, as the Year in Review always counted
-const yearRange = ( year: number ): [Date, Date] => [new Date( year, 0, 1 ), new Date( year, 11, 31, 23, 59, 59 )];
 
 // in collection order
 const observationsInYear = async ( year: number ): Promise<ObservationPOJO[]> => {
@@ -98,7 +95,7 @@ const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
       .then( ( realm: Realm ) => {
         const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
         if ( seenTaxaIds.includes( taxaId ) ) {
-          const seenTaxa = realm.objects( ObservationRealm ).filtered( `taxon.id == ${taxaId}` );
+          const seenTaxa = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxaId );
           const { date } = seenTaxa[0];
           // a missing date used to throw inside format() and resolve null via the catch below
           resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );
@@ -193,7 +190,7 @@ const replacePhoto = async ( id: number, image: {
   // using id, create a new backup photo URI and save new cameraroll uri
   Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( () => {
-      const obsToEdit = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` )[0];
+      const obsToEdit = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", id )[0];
       const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
       // previously threw here and aborted the write; returning also leaves realm untouched
       if ( !photoToEdit ) {
@@ -222,5 +219,4 @@ export {
   replacePhoto,
   saveCommonNames,
   speciesCount,
-  yearRange,
 };

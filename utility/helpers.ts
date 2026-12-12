@@ -2,7 +2,6 @@ import NetInfo from "@react-native-community/netinfo";
 import * as RNLocalize from "react-native-localize";
 
 import i18n from "../i18n";
-import { speciesCount } from "../localCollection/observations";
 
 const checkForInternet = ( ): Promise<string | null> => (
   new Promise( ( resolve ) => {
@@ -35,8 +34,6 @@ const shuffleList = <T>( list: T[] ): T[] => {
   return newList;
 };
 
-const fetchNumberSpeciesSeen = ( ): Promise<number> => speciesCount( ).catch( ( ) => 0 );
-
 const localizeNumber = ( number: number ): string => {
   const { decimalSeparator, groupingSeparator } = RNLocalize.getNumberFormatSettings();
   // formatNumber applies no defaults; these are the values it fell back to when they were omitted
@@ -59,7 +56,6 @@ const localizePercentage = ( number: number ): string => i18n.numberToPercentage
 export {
   capitalizeNames,
   checkForInternet,
-  fetchNumberSpeciesSeen,
   localizeNumber,
   localizePercentage,
   shuffleList,

@@ -11,7 +11,7 @@ import type { EditedObservation } from "../types/domain";
 // id is the iNaturalist observation id
 const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
+  const photo = realm.objects( UploadPhotoRealm ).filtered( "id == $0", id )[0];
 
   try {
     realm.write( ( ) => {
@@ -25,7 +25,7 @@ const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {
 // id is the iNaturalist observation id
 const saveUploadFailed = async ( id: number | null ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
+  const photo = realm.objects( UploadPhotoRealm ).filtered( "id == $0", id )[0];
 
   try {
     realm.write( ( ) => {
