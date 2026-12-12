@@ -5,8 +5,7 @@ import { earnedBadges } from "../../../localCollection/badges";
 import { challengesCompletedInYear } from "../../../localCollection/challenges";
 import { recalculateChallenges } from "../../../localCollection/challenges";
 import { observationsInYear } from "../../../localCollection/observations";
-import type { BadgePOJO } from "../../../models/BadgeRealm";
-import type { ObservationPOJO } from "../../../models/ObservationRealm";
+import type { BadgePOJO, ObservationPOJO } from "../../../localCollection/types";
 
 // a species badge with the count of observations contributing to it this year
 type TopSpeciesBadge = BadgePOJO & { observationsThisYear: number };
