@@ -2,8 +2,7 @@ import { addMonths, isEqual } from "date-fns";
 import { useEffect, useState } from "react";
 
 import { earnedBadges } from "../../../localCollection/badges";
-import { challengesCompletedInYear } from "../../../localCollection/challenges";
-import { recalculateChallenges } from "../../../localCollection/challenges";
+import { challengesCompletedInYear, recalculateChallenges } from "../../../localCollection/challenges";
 import { observationsInYear } from "../../../localCollection/observations";
 import type { BadgePOJO, ObservationPOJO } from "../../../localCollection/types";
 

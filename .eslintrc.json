@@ -67,6 +67,7 @@
     "eslint-comments/require-description": 2,
     "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
+    "import/no-duplicates": 2,
     "import/no-extraneous-dependencies": [2, {}],
     "import/no-restricted-paths": [
       2,
@@ -164,6 +165,8 @@
     "space-in-parens": [2, "always"]
   },
   "settings": {
+    // dependencies are not linted; parsing their exports only floods the output with Flow parse errors
+    "import/ignore": ["node_modules"],
     // without .ts here, import/no-cycle skips every TypeScript file
     "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
     "import/resolver": {

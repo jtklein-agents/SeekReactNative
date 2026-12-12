@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { observationsSinceStart, watchChallenges } from "../../../localCollection/challenges";
-import { recalculateChallenges } from "../../../localCollection/challenges";
+import { observationsSinceStart, recalculateChallenges, watchChallenges } from "../../../localCollection/challenges";
 import type { ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../../../localCollection/types";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import { taxonDictForMissions } from "../../../utility/dictionaries/taxonomyDicts";
