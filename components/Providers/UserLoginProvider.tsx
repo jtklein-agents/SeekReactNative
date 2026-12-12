@@ -1,8 +1,8 @@
 import type { PropsWithChildren } from "react";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+import { setupChallenges } from "../../localCollection/challenges";
 import { deleteLogin, saveLogin } from "../../localCollection/login";
-import { setupChallenges } from "../../utility/challengeHelpers";
 import { fetchAccessToken } from "../../utility/deviceSettings";
 import { fetchUserProfile } from "../../utility/loginHelpers";
 

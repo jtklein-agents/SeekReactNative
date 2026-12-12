@@ -207,39 +207,6 @@
       }
     },
     {
-      // Still open Realm directly until their migration ticket moves them to localCollection/; remove a file here once it no longer does
-      "files": [
-        "utility/badgeHelpers.ts",
-        "utility/challengeHelpers.ts",
-        "utility/commonNamesHelpers.ts",
-        "utility/customHooks.ts",
-        "utility/customHooks/useSeenTaxa.ts",
-        "utility/dateHelpers.ts",
-        "utility/helpers.ts",
-        "utility/notificationHelpers.ts",
-        "utility/observationHelpers.ts",
-        "utility/photoHelpers.ts",
-        "utility/reviewHelpers.ts",
-        "utility/settingsHelpers.ts",
-        "utility/uploadHelpers.ts"
-      ],
-      "rules": {
-        // drops only the Realm zone; keep in step with the components zone above
-        "import/no-restricted-paths": [
-          2,
-          {
-            "zones": [
-              {
-                "target": "./utility",
-                "from": "./components",
-                "message": "Utility code may not import components. Move the shared type into utility or types/domain.ts."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       // Metro loads its config with require(); the file stays CommonJS
       "files": ["metro.config.js"],
       "rules": {

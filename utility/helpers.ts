@@ -1,10 +1,8 @@
 import NetInfo from "@react-native-community/netinfo";
 import * as RNLocalize from "react-native-localize";
-import Realm from "realm";
 
 import i18n from "../i18n";
-import realmConfig from "../models/index";
-import TaxonRealm from "../models/TaxonRealm";
+import { speciesCount } from "../localCollection/observations";
 
 const checkForInternet = ( ): Promise<string | null> => (
   new Promise( ( resolve ) => {
@@ -37,17 +35,7 @@ const shuffleList = <T>( list: T[] ): T[] => {
   return newList;
 };
 
-const fetchNumberSpeciesSeen = ( ): Promise<number> => (
-  new Promise( ( resolve ) => {
-    Realm.open( realmConfig )
-      .then( ( realm ) => {
-        const { length } = realm.objects( TaxonRealm );
-        resolve( length );
-      } ).catch( ( ) => {
-        resolve( 0 );
-      } );
-  } )
-);
+const fetchNumberSpeciesSeen = ( ): Promise<number> => speciesCount( ).catch( ( ) => 0 );
 
 const localizeNumber = ( number: number ): string => {
   const { decimalSeparator, groupingSeparator } = RNLocalize.getNumberFormatSettings();

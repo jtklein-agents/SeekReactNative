@@ -3,7 +3,7 @@ import * as RNLocalize from "react-native-localize";
 import RNRestart from "react-native-restart";
 
 import i18n from "../i18n";
-import { setupCommonNames } from "./commonNamesHelpers";
+import { setupCommonNames } from "../localCollection/commonNames";
 import languages from "./dictionaries/languageDict";
 
 const deviceLanguageSupported = ( ): boolean => {

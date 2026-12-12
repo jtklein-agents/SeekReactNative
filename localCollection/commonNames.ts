@@ -2,13 +2,13 @@ import { getVersion } from "react-native-device-info";
 import Realm from "realm";
 
 import i18n from "../i18n";
+import realmConfig from "../models";
 import CommonNamesRealm from "../models/CommonNamesRealm";
-import realmConfig from "../models/index";
 import UserSettingsRealm from "../models/UserSettingsRealm";
 import type { CommonNameRow } from "../utility/commonNames";
 import commonNames from "../utility/commonNames";
-import { capitalizeNames } from "./helpers";
-import { localeNoHyphens, setDisplayLanguage } from "./languageHelpers";
+import { capitalizeNames } from "../utility/helpers";
+import { localeNoHyphens, setDisplayLanguage } from "../utility/languageHelpers";
 
 const getTaxonCommonName = ( taxonID?: number ) => (
   new Promise<string | null>( ( resolve, reject ) => {
