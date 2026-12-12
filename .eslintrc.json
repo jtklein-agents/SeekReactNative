@@ -68,7 +68,6 @@
     "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
     "import/no-extraneous-dependencies": [2, {}],
-    // one key only: a second "import/no-restricted-paths" would silently replace this one
     "import/no-restricted-paths": [
       2,
       {
