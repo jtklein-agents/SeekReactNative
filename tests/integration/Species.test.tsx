@@ -1,11 +1,10 @@
-import { exists } from "@dr.pogodin/react-native-fs";
 import { Dimensions } from "react-native";
 
 import * as taxaApi from "../../api/taxa";
 import type { ApiPhoto, ApiTaxon, ApiTaxonDetails } from "../../api/types";
 import { makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
-import { fireEvent, photoUris, renderApp, screen, waitFor } from "../helpers/renderApp";
+import { fireEvent, imageSources, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 const oak = makeTaxon( {
   name: "Quercus alba",
@@ -61,8 +60,6 @@ describe( "Species in landscape", () => {
   } );
 
   it( "shows the user's photo first, then iNaturalist's photos with their credits", async () => {
-    // no photo left over from Seek version 1, which would be shown instead
-    jest.mocked( exists ).mockResolvedValue( false );
     jest.spyOn( taxaApi, "fetchTaxon" )
       .mockResolvedValue( { page: 1, per_page: 1, results: [oakDetails], total_results: 1 } );
     await seedLocalCollection( { observations: [makeObservation( { taxon: oak } )] } );
@@ -72,10 +69,10 @@ describe( "Species in landscape", () => {
 
     expect( await screen.findByText( "© Craig K. Hunt (CC-BY-NC-ND)" ) ).toBeVisible();
     expect( screen.getByText( "© Gary McDonald" ) ).toBeVisible();
-    await waitFor( () => expect( photoUris( screen.getByTestId( "species-photos-landscape" ) ) ).toEqual( [
-      "file:///my-oak.jpg",
-      "https://example.org/hunt.jpg",
-      "https://example.org/mcdonald.jpg",
+    await waitFor( () => expect( imageSources( screen.getByTestId( "species-photos-landscape" ) ) ).toEqual( [
+      { uri: "file:///my-oak.jpg" },
+      { uri: "https://example.org/hunt.jpg" },
+      { uri: "https://example.org/mcdonald.jpg" },
     ] ) );
   } );
 } );

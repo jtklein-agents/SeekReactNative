@@ -1,9 +1,8 @@
-import { exists } from "@dr.pogodin/react-native-fs";
-
+import badges from "../../assets/badges";
 import { observations } from "../../localCollection/observations";
 import { makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
-import { fireEvent, photoUris, renderApp, screen, waitFor, within } from "../helpers/renderApp";
+import { fireEvent, imageSources, renderApp, screen, waitFor, within } from "../helpers/renderApp";
 
 const oak = makeObservation( { taxon: makeTaxon( { name: "Quercus alba", preferredCommonName: "White Oak" } ) } );
 const maple = makeObservation( { taxon: makeTaxon( { name: "Acer rubrum", preferredCommonName: "Red Maple" } ) } );
@@ -14,12 +13,10 @@ const cardWith = ( name: string ) => {
   return card;
 };
 
-const section = ( name: string ) => within( screen.getByRole( "button", { name } ) );
+const sectionHeader = ( name: string ) => screen.getByRole( "button", { name } );
 
 describe( "Observations", () => {
   it( "groups the observations by kind, each with its names and the user's photo", async () => {
-    // no photo left over from Seek version 1, which would be shown instead
-    jest.mocked( exists ).mockResolvedValue( false );
     const robin = makeObservation( {
       taxon: makeTaxon( {
         name: "Turdus migratorius",
@@ -33,11 +30,13 @@ describe( "Observations", () => {
 
     expect( await screen.findByText( "American Robin" ) ).toBeVisible();
     expect( screen.getByText( "Turdus migratorius" ) ).toBeVisible();
-    await waitFor( () => expect( photoUris( cardWith( "American Robin" ) ) ).toContain( "file:///robin.jpg" ) );
-    expect( section( "PLANTS" ).getByText( "2" ) ).toBeVisible();
-    expect( section( "BIRDS" ).getByText( "1" ) ).toBeVisible();
-    expect( section( "FUNGI" ).getByText( "0" ) ).toBeVisible();
+    await waitFor( () => expect( imageSources( cardWith( "American Robin" ) ) ).toContainEqual( { uri: "file:///robin.jpg" } ) );
+    expect( within( sectionHeader( "PLANTS" ) ).getByText( "2" ) ).toBeVisible();
+    expect( within( sectionHeader( "BIRDS" ) ).getByText( "1" ) ).toBeVisible();
+    expect( within( sectionHeader( "FUNGI" ) ).getByText( "0" ) ).toBeVisible();
+    expect( imageSources( sectionHeader( "PLANTS" ) ) ).toContain( badges.badge_empty_small );
     expect( screen.getByText( "You haven’t observed any fungi yet!" ) ).toBeVisible();
+    expect( screen.getByPlaceholderText( "Search observations" ) ).toBeVisible();
   } );
 
   it( "lists the observations in the local collection and deletes the one the user confirms", async () => {

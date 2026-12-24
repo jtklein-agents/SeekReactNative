@@ -1,6 +1,6 @@
 import { render, within } from "@testing-library/react-native";
 import React from "react";
-import type { ImageProps, ImageURISource, ViewProps } from "react-native";
+import type { ImageProps, ViewProps } from "react-native";
 import { Image, StyleSheet } from "react-native";
 import type { ReactTestInstance } from "react-test-renderer";
 
@@ -31,11 +31,12 @@ const topInList = ( node: ReactTestInstance | null ): number => {
   return typeof top === "number" ? top : topInList( node.parent );
 };
 
-// The uris of the photos in a list or card, top to bottom. Photos have no label, so no other query finds them.
-const photoUris = ( container: ReactTestInstance ) => within( container )
+// The sources of the photos and icons inside an element; those in a vertical FlashList come top to bottom.
+// Most images have no label, so no other query finds them.
+const imageSources = ( container: ReactTestInstance ) => within( container )
   .UNSAFE_queryAllByType( Image )
   .sort( ( a, b ) => topInList( a ) - topInList( b ) )
-  .map( ( { props } ) => ( ( props as ImageProps ).source as ImageURISource | undefined )?.uri );
+  .map( ( { props } ) => ( props as ImageProps ).source );
 
 export * from "@testing-library/react-native";
-export { photoUris, renderApp };
+export { imageSources, renderApp };
