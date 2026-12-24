@@ -1,6 +1,6 @@
+import { readdirSync } from "fs";
+import { join, parse } from "path";
 import { NativeModules } from "react-native";
-
-import type * as FakeApi from "./helpers/fakeApi";
 
 // Runs after jest.setup.ts, for tests/integration only: undoes the fakes above the boundary modules,
 // so only the network and native modules stay fake.
@@ -13,20 +13,16 @@ jest.mock( "@rozenite/react-navigation-plugin", () => ( { useReactNavigationDevT
 // the local collection opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../localCollection/models", () => jest.requireActual<object>( "./helpers/inMemoryRealmConfig" ) );
 
-// __esModule keeps `import * as` pointing at this object, so a test's spy reaches the app's calls
-const mockApi = ( name: keyof typeof FakeApi ) => ( {
-  __esModule: true,
-  ...jest.requireActual<typeof FakeApi>( "./helpers/fakeApi" )[name],
+// Every api/ module is replaced by its fake, so a new one can't reach the network unnoticed
+readdirSync( join( __dirname, "../api" ) ).filter( ( file ) => !file.endsWith( ".d.ts" ) ).forEach( ( file ) => {
+  const name = parse( file ).name;
+  jest.doMock( `../api/${name}`, () => {
+    const fake = jest.requireActual<Record<string, object | undefined>>( "./helpers/fakeApi" )[name];
+    if ( !fake ) { throw new Error( `api/${file} has no fake. Add one to tests/helpers/fakeApi.ts` ); }
+    // __esModule keeps `import * as` pointing at this object, so a test's spy reaches the app's calls
+    return { __esModule: true, ...fake };
+  } );
 } );
-jest.mock( "../api/announcements", () => mockApi( "announcements" ) );
-jest.mock( "../api/auth", () => mockApi( "auth" ) );
-jest.mock( "../api/identifications", () => mockApi( "identifications" ) );
-jest.mock( "../api/jwt", () => mockApi( "jwt" ) );
-jest.mock( "../api/log", () => mockApi( "log" ) );
-jest.mock( "../api/observationPhotos", () => mockApi( "observationPhotos" ) );
-jest.mock( "../api/observations", () => mockApi( "observations" ) );
-jest.mock( "../api/taxa", () => mockApi( "taxa" ) );
-jest.mock( "../api/users", () => mockApi( "users" ) );
 
 // Like the device, report the value an animation ended on. The preset's fake leaves it out, so a screen that fades in
 // would stay invisible.
