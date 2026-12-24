@@ -1,10 +1,11 @@
+import { exists } from "@dr.pogodin/react-native-fs";
 import { Dimensions } from "react-native";
 
 import * as taxaApi from "../../api/taxa";
-import type { ApiPhoto, ApiTaxon, ApiTaxonDetails } from "../../api/types";
+import type { ApiPhoto, ApiResponse, ApiTaxon, ApiTaxonDetails } from "../../api/types";
 import { makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
-import { fireEvent, imageSources, renderApp, screen, waitFor } from "../helpers/renderApp";
+import { act, fireEvent, imageSources, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 const oak = makeTaxon( {
   name: "Quercus alba",
@@ -60,19 +61,26 @@ describe( "Species in landscape", () => {
   } );
 
   it( "shows the user's photo first, then iNaturalist's photos with their credits", async () => {
-    jest.spyOn( taxaApi, "fetchTaxon" )
-      .mockResolvedValue( { page: 1, per_page: 1, results: [oakDetails], total_results: 1 } );
-    await seedLocalCollection( { observations: [makeObservation( { taxon: oak } )] } );
+    let answer: ( response: ApiResponse<ApiTaxonDetails> ) => void = () => {};
+    jest.spyOn( taxaApi, "fetchTaxon" ).mockReturnValue( new Promise( ( resolve ) => { answer = resolve; } ) );
+    await seedLocalCollection( { observations: [makeObservation( { uuidString: "my-oak", taxon: oak } )] } );
     renderApp( "Drawer", { screen: "Observations" } );
 
-    fireEvent.press( await screen.findByText( "White Oak" ) );
+    const card = await screen.findByText( "White Oak" );
+    jest.mocked( exists ).mockClear();
+    fireEvent.press( card );
+    // the screen misses a user's photo that loads after the server's answer (#124), so let it load first
+    await waitFor( () => expect( exists ).toHaveBeenCalledWith( expect.stringContaining( "my-oak" ) ) );
+    const lookups = jest.mocked( exists ).mock.results.map( ( { value } ) => value as Promise<boolean> );
+    await act( async () => { await Promise.all( lookups ); } );
+    await act( async () => answer( { page: 1, per_page: 1, results: [oakDetails], total_results: 1 } ) );
 
-    expect( await screen.findByText( "© Craig K. Hunt (CC-BY-NC-ND)" ) ).toBeVisible();
-    expect( screen.getByText( "© Gary McDonald" ) ).toBeVisible();
     await waitFor( () => expect( imageSources( screen.getByTestId( "species-photos-landscape" ) ) ).toEqual( [
       { uri: "file:///my-oak.jpg" },
       { uri: "https://example.org/hunt.jpg" },
       { uri: "https://example.org/mcdonald.jpg" },
     ] ) );
+    expect( screen.getByText( "© Craig K. Hunt (CC-BY-NC-ND)" ) ).toBeVisible();
+    expect( screen.getByText( "© Gary McDonald" ) ).toBeVisible();
   } );
 } );
