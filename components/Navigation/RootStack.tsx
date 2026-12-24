@@ -48,7 +48,7 @@ const modal = { presentation: "modal" } as const;
 const Stack = createStackNavigator<RootStackParamList>( );
 
 interface Props {
-  // where to start instead of the splash screen
+  // where to start instead of the splash screen, for integration tests
   initialState?: InitialState;
 }
 

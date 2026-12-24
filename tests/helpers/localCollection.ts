@@ -35,10 +35,11 @@ const seedLocalCollection = async ( { observations = [], challenges = [], badges
   } );
 };
 
-const emptyLocalCollection = async () => {
+// The caller holds the realm open for as long as the data has to last
+const openEmptyLocalCollection = async () => {
   const realm = await Realm.open( realmConfig );
   realm.write( () => realm.deleteAll() );
   return realm;
 };
 
-export { emptyLocalCollection, seedLocalCollection };
+export { openEmptyLocalCollection, seedLocalCollection };

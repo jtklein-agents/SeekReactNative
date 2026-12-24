@@ -41,6 +41,14 @@ describe( "factories", () => {
     expect( await challenge( 0 ) ).toMatchObject( { numbersObserved: [2], percentComplete: 20 } );
   } );
 
+  it( "builds the level every user starts with", async () => {
+    const tadpole = makeBadge( { key: "tadpole" } );
+    await seedLocalCollection( { badges: [tadpole] } );
+
+    expect( tadpole ).toMatchObject( { earned: true, earnedDate: null } );
+    expect( await earnedBadges() ).toMatchObject( { level: tadpole } );
+  } );
+
   it( "builds a badge or level, earned or not", async () => {
     const level = makeBadge( { key: "cub", earnedDate: new Date( "2024-06-01" ) } );
     const nextLevel = makeBadge( { key: "tracker" } );

@@ -4,7 +4,8 @@ import badgesDict from "../utility/dictionaries/badgesDict";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import { taxonIds } from "../utility/dictionaries/taxonomyDicts";
 
-let lastId = 0;
+// above every real taxon id, so a made-up species never counts as the bird or plant taxon of a mission
+let lastId = 100_000_000;
 const nextId = () => {
   lastId += 1;
   return lastId;
@@ -34,7 +35,7 @@ const makeObservation = ( overrides: Partial<ObservationPOJO> = {} ): Observatio
 } );
 
 // One of the app's challenges, by its index in challengesDict. Give the species observed per mission for one the user
-// started; its progress and completion follow from them.
+// started, at most the number the mission asks for; its progress and completion follow from them.
 const makeChallenge = (
   { index = 0, numbersObserved }: { index?: number; numbersObserved?: number[] } = {}
 ): ChallengePOJO => {
@@ -54,14 +55,15 @@ const makeChallenge = (
   };
 };
 
-// One of the app's badges or levels, by its key in badgesDict; earned when it has an earnedDate
+// One of the app's badges or levels, by its key in badgesDict; earned when it has an earnedDate, or from the start like
+// the tadpole level
 const makeBadge = (
   { key = "cub", earnedDate = null }: { key?: string; earnedDate?: Date | null } = {}
 ): BadgePOJO => ( {
   iconicTaxonName: null,
   iconicTaxonId: 0,
   ...badgesDict[key],
-  earned: earnedDate !== null,
+  earned: earnedDate !== null || badgesDict[key].earned === true,
   earnedDate,
 } );
 

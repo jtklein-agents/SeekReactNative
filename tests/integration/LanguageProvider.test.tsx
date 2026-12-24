@@ -1,8 +1,19 @@
-import * as commonNames from "../../localCollection/commonNames";
+import { getTaxonCommonName } from "../../localCollection/commonNames";
+import { setupUserSettings } from "../../localCollection/userSettings";
 import { act, renderApp, screen } from "../helpers/renderApp";
 
+// the app's common names file, as jest.config maps it
+jest.mock( "../mocks/commonNames", () => ( {
+  __esModule: true,
+  default: { names: [{ i: 1, l: "en", n: "white oak" }] },
+} ) );
+
 describe( "LanguageProvider", () => {
-  beforeEach( () => { jest.useFakeTimers(); } );
+  beforeEach( async () => {
+    // loading the names needs the settings the splash screen creates
+    await setupUserSettings();
+    jest.useFakeTimers();
+  } );
   afterEach( () => { jest.useRealTimers(); } );
 
   // reading the preferred language schedules the load, 5 seconds later
@@ -10,23 +21,22 @@ describe( "LanguageProvider", () => {
   const waitForCommonNames = () => act( () => jest.advanceTimersByTimeAsync( 6000 ) );
 
   it( "loads the common names shortly after the app starts", async () => {
-    const setupCommonNames = jest.spyOn( commonNames, "setupCommonNames" ).mockReturnValue();
     renderApp( "Drawer", { screen: "About" } );
 
     await waitForLanguage();
+    expect( await getTaxonCommonName( 1 ) ).toBeNull();
     await waitForCommonNames();
 
-    expect( setupCommonNames ).toHaveBeenCalledWith( "device" );
+    expect( await getTaxonCommonName( 1 ) ).toBe( "White Oak" );
   } );
 
   it( "does not load them once the app is unmounted", async () => {
-    const setupCommonNames = jest.spyOn( commonNames, "setupCommonNames" ).mockReturnValue();
     renderApp( "Drawer", { screen: "About" } );
     await waitForLanguage();
 
     screen.unmount();
     await waitForCommonNames();
 
-    expect( setupCommonNames ).not.toHaveBeenCalled();
+    expect( await getTaxonCommonName( 1 ) ).toBeNull();
   } );
 } );

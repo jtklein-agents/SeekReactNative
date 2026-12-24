@@ -2,15 +2,16 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { cleanup } from "@testing-library/react-native/pure";
 import type Realm from "realm";
 
-import { emptyLocalCollection } from "./helpers/localCollection";
+import { openEmptyLocalCollection } from "./helpers/localCollection";
 
 // holding the realm open keeps the in-memory data alive between module calls
 let realm: Realm;
 
-// every test starts as a new install
+// Every test starts as a new install. A test of the first launch needs fake timers: the splash screen sets up the badges
+// 3 seconds later, even when the test is over by then
 beforeEach( async () => {
   await AsyncStorage.clear();
-  realm = await emptyLocalCollection();
+  realm = await openEmptyLocalCollection();
 } );
 
 // unmounts right after the test: the library's own cleanup first waits a tick, in which a navigation transition that

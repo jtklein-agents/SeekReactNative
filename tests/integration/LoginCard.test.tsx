@@ -6,9 +6,7 @@ import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 describe( "LoginCard", () => {
   // the Achievements screen shows the card once it has loaded the user's level
-  beforeEach( () => seedLocalCollection( {
-    badges: [makeBadge( { key: "tadpole", earnedDate: new Date( "2024-06-01T12:00:00Z" ) } )],
-  } ) );
+  beforeEach( () => seedLocalCollection( { badges: [makeBadge( { key: "tadpole" } )] } ) );
 
   it( "takes a signed-out user to the login options", async () => {
     renderApp( "Drawer", { screen: "Achievements" } );
