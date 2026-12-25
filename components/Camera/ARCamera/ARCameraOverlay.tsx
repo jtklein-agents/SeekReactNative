@@ -38,7 +38,8 @@ interface Props {
   pictureTaken: boolean;
   cameraLoaded: boolean;
   filterByTaxonId: ( taxonId: string | null, negativeFilter: boolean ) => void;
-  setIsActive: ( arg0: boolean ) => void;
+  openGallery: ( ) => void;
+  closeGallery: ( ) => void;
   flipCamera: ( ) => void;
   toggleFlash: ( ) => void;
   hasFlash?: boolean;
@@ -57,7 +58,8 @@ const ARCameraOverlay = ( {
   pictureTaken,
   cameraLoaded,
   filterByTaxonId,
-  setIsActive,
+  openGallery,
+  closeGallery,
   flipCamera,
   toggleFlash,
   hasFlash,
@@ -305,7 +307,7 @@ const ARCameraOverlay = ( {
         </TouchableOpacityWithDebounce>
 
         <View style={viewStyles.rightControls}>
-          <GalleryButton setIsActive={setIsActive} />
+          <GalleryButton onOpen={openGallery} onCancel={closeGallery} />
         </View>
       </View>
     </>
