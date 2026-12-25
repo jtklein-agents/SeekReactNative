@@ -143,8 +143,10 @@ describe( "the date posted to iNaturalist", () => {
       const [localTime] = String( dateForServer ).split( " GMT" );
       expect( exifText( new Date( `${localTime} UTC` ), "UTC" ) ).toBe( exifText( moment, timeZone ) );
       const shown = ( options: Intl.DateTimeFormatOptions ) => moment.toLocaleString( "en-US", { timeZone, ...options } );
-      expect( dateForDisplay ).toContain( shown( { month: "long", day: "numeric" } ) );
-      expect( dateForDisplay ).toContain( ` at ${shown( { hour: "numeric", minute: "2-digit" } ).split( /\s/ )[0]}` );
+      const [shownTime, half] = shown( { hour: "numeric", minute: "2-digit" } ).split( /\s/ );
+      expect( String( dateForDisplay ).replace( /(st|nd|rd|th),/, "," ) ).toBe(
+        `${shown( { dateStyle: "full" } )} at ${shownTime} ${half === "AM" ? "a.m." : "p.m."}`
+      );
       // the text has no seconds in its offset, which some zones had until 1972
       expect( Math.abs( new Date( String( dateForServer ) ).getTime() - moment.getTime() ) ).toBeLessThan( 60 * 1000 );
     } ) );

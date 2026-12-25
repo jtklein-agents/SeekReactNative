@@ -15,7 +15,8 @@ import { setToday } from "../../helpers/setToday";
 
 // When a property fails, fast-check prints { seed, path } and the shortest sequence it found.
 // Pass { seed, path } to fc.assert as its second argument to replay the failure.
-fc.configureGlobal( { numRuns: 50 } );
+// The time limit ends a long search for the shortest sequence, so that the seed is printed before jest gives up.
+const SEARCH = { numRuns: 50, plugins: [fc.interruptAfterTimeLimit( 40 * 1000 )] };
 jest.setTimeout( 60 * 1000 );
 
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
@@ -76,6 +77,7 @@ const see = async ( groupId: number, photoDate: string | null = null ) => {
   await settle();
 };
 
+// Only for a user who deletes nothing: deleting species lowers the progress.
 describe( "challenge progress", () => {
   const OTHER_GROUP = 48222;
   const groupOf = ( type: string ) => ( type === "all" ? OTHER_GROUP : taxonDictForMissions[type] );
@@ -103,18 +105,20 @@ describe( "challenge progress", () => {
       return fc.record( {
         index: fc.constant( index ),
         steps: fc.array( fc.oneof(
-          { weight: 6, arbitrary: fc.record( { see: fc.constantFrom( ...groups ), fromBeforeTheChallenge: fc.boolean() } ) },
+          { weight: 12, arbitrary: fc.record( { group: fc.constantFrom( ...groups ), isBeforeTheChallenge: fc.constant( false ) } ) },
+          { weight: 2, arbitrary: fc.record( { group: fc.constantFrom( ...groups ), isBeforeTheChallenge: fc.constant( true ) } ) },
           { weight: 1, arbitrary: fc.constant( "restart the app" as const ) },
           { weight: 1, arbitrary: fc.constant( "open the challenges" as const ) },
-        ), { maxLength: 25 } ),
+        ), { maxLength: 40, size: "max" } ),
       } );
     } );
 
     await fc.assert( fc.asyncProperty( anySteps, async ( { index, steps } ) => {
       await start( index );
-      const targets = Object.values( missionsDict[index] ).map( mission => mission.number );
+      const missions = Object.values( missionsDict[index] );
+      const seen: number[] = [];
       let before = ( await challenge( index ) )!;
-      expect( before.numbersObserved ).toEqual( targets.map( () => 0 ) );
+      expect( before.numbersObserved ).toEqual( missions.map( () => 0 ) );
 
       for ( const step of steps ) {
         if ( step === "restart the app" ) {
@@ -122,22 +126,22 @@ describe( "challenge progress", () => {
         } else if ( step === "open the challenges" ) {
           await recalculateChallenges();
         } else {
-          await see( step.see, step.fromBeforeTheChallenge ? "2020:01:01 10:00:00" : null );
+          await see( step.group, step.isBeforeTheChallenge ? "2020:01:01 10:00:00" : null );
+          if ( !step.isBeforeTheChallenge ) { seen.push( step.group ); }
         }
         const after = ( await challenge( index ) )!;
 
         expect( after.percentComplete ).toBeGreaterThanOrEqual( before.percentComplete );
         expect( after.percentComplete ).toBeLessThanOrEqual( 100 );
-        after.numbersObserved.forEach( ( seen, i ) => {
-          expect( seen ).toBeGreaterThanOrEqual( before.numbersObserved[i] );
-          expect( seen ).toBeLessThanOrEqual( targets[i] );
-        } );
+        expect( after.numbersObserved ).toEqual( missions.map( ( { number, types } ) => (
+          Math.min( number, seen.filter( group => types.includes( "all" ) || types.some( type => groupOf( type ) === group ) ).length )
+        ) ) );
         if ( before.completedDate ) { expect( after.completedDate ).toEqual( before.completedDate ); }
         before = after;
       }
       await settle();
       expect( await completions() ).toBe( before.percentComplete === 100 ? 1 : 0 );
-    } ) );
+    } ), SEARCH );
   } );
 
   it( "is 100% once the user has seen what every mission asks for, in any order", async () => {
@@ -159,20 +163,22 @@ describe( "challenge progress", () => {
       expect( completed?.percentComplete ).toBe( 100 );
       expect( completed?.completedDate ).not.toBeNull();
       expect( await completions() ).toBe( 1 );
-    } ) );
+    } ), SEARCH );
   } );
 } );
 
+// Only for a user who deletes nothing: deleting species takes badges back.
 describe( "badges", () => {
-  const LEVEL = 0;
+  // what a badge for the number of species in any group has as its group
+  const ANY_GROUP = 0;
   const earnedDates = () => new Map( realm.objects( BadgeRealm ).map( badge => [badge.name, badge.earned ? badge.earnedDate : null] ) );
 
   it( "are earned once, when the user has seen enough species, and stay earned", async () => {
     // few groups, so that the higher badges are reached too
     const anySteps = fc.uniqueArray( fc.constantFrom( ...ICONIC_TAXA, ANIMALS ), { minLength: 1, maxLength: 3 } ).chain( groups => (
       fc.array( fc.oneof(
-        { weight: 12, arbitrary: fc.record( { see: fc.constantFrom( ...groups ) } ) },
-        { weight: 1, arbitrary: fc.constant( "restart the app" as const ) },
+        { weight: 12, arbitrary: fc.record( { group: fc.constantFrom( ...groups ) } ) },
+        { weight: 1, arbitrary: fc.constant( "set up the badges again" as const ) },
         { weight: 1, arbitrary: fc.constant( "recount" as const ) },
       ), { maxLength: 60, size: "max" } )
     ) );
@@ -185,20 +191,20 @@ describe( "badges", () => {
       let before = earnedDates();
 
       for ( const step of steps ) {
-        if ( step === "restart the app" ) {
+        if ( step === "set up the badges again" ) {
           setupBadges();
           await settle();
         } else if ( step === "recount" ) {
           await recalculateBadges();
         } else {
-          await see( step.see );
-          seen.push( step.see );
+          await see( step.group );
+          seen.push( step.group );
         }
         const after = earnedDates();
         const badges = realm.objects( BadgeRealm ).filtered( "count > 0" );
 
         const reached = badges.filter( ( { iconicTaxonId, count } ) => (
-          seen.filter( groupId => iconicTaxonId === LEVEL || groupId === iconicTaxonId ).length >= count
+          seen.filter( groupId => iconicTaxonId === ANY_GROUP || groupId === iconicTaxonId ).length >= count
         ) );
         expect( badges.filter( badge => badge.earned ).map( b => b.name ) ).toEqual( reached.map( b => b.name ) );
         before.forEach( ( date, name ) => {
@@ -208,11 +214,11 @@ describe( "badges", () => {
         if ( typeof step === "object" ) {
           const isNew = ( { name }: BadgeRealm ) => !before.get( name );
           const { latestBadge, latestLevel } = await checkForNewBadges();
-          expect( latestBadge?.name ).toBe( reached.find( b => b.iconicTaxonId !== LEVEL && isNew( b ) )?.name );
-          expect( latestLevel?.name ).toBe( reached.find( b => b.iconicTaxonId === LEVEL && isNew( b ) )?.name );
+          expect( latestBadge?.name ).toBe( reached.find( b => b.iconicTaxonId !== ANY_GROUP && isNew( b ) )?.name );
+          expect( latestLevel?.name ).toBe( reached.find( b => b.iconicTaxonId === ANY_GROUP && isNew( b ) )?.name );
         }
         before = after;
       }
-    } ) );
+    } ), SEARCH );
   } );
 } );
