@@ -35,13 +35,35 @@ describe( "downtime message with no known hour count", ( ) => {
   } );
 } );
 
-describe( "Croatian plural rule", ( ) => {
-  const rule = i18n.pluralization.get( "hr" );
-  it.each( [
-    [1, "one"], [21, "one"], [11, "other"],
-    [2, "few"], [22, "few"], [24, "few"],
-    [12, "other"], [13, "other"], [14, "other"], [112, "other"], [5, "other"],
-  ] )( "%i resolves to %s", ( count, form ) => {
-    expect( rule( i18n, count ) ).toEqual( [form] );
+describe( "plural form", ( ) => {
+  const counts = [...Array( 1001 ).keys( ), 1_000_000, 1_000_001, 2_000_000];
+  const forms = ["zero", "one", "two", "few", "many", "other"];
+  const languages = Object.keys( i18n.translations );
+  // what a device set to that language and a region reports
+  const deviceTags = languages.filter( l => !l.includes( "-" ) ).map( l => `${l}-${l.toUpperCase( )}` );
+
+  beforeAll( ( ) => {
+    const everyForm = { everyForm: Object.fromEntries( forms.map( form => [form, form] ) ) };
+    i18n.store( Object.fromEntries( languages.map( language => [language, everyForm] ) ) );
+  } );
+
+  afterEach( ( ) => {
+    i18n.locale = "en";
+  } );
+
+  it.each( [...languages, ...deviceTags] )( "is the platform's for every count in %s", ( locale ) => {
+    i18n.locale = locale;
+    // our pt is the Portuguese of Portugal, and Intl's that of Brazil
+    const platform = new Intl.PluralRules( locale === "pt" ? "pt-PT" : locale );
+
+    const chosen = counts.map( count => `${count} ${i18n.t( "everyForm", { count } )}` );
+
+    expect( chosen ).toEqual( counts.map( count => `${count} ${platform.select( count )}` ) );
+  } );
+
+  it( "is the English one when the device's language has no translation", ( ) => {
+    i18n.locale = "ko-KR";
+
+    expect( i18n.t( "everyForm", { count: 1 } ) ).toBe( "one" );
   } );
 } );
