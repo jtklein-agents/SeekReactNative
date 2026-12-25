@@ -10,7 +10,7 @@ import type { EditedObservation } from "../types/domain";
 import assertNever from "./assertNever";
 import { fetchAccessToken } from "./deviceSettings";
 import { resizeImage } from "./photoHelpers";
-import type { FinishedUpload, UploadFailure, Uploading } from "./uploadState";
+import type { FailedUpload, FinishedUpload, UploadFailure, Uploading } from "./uploadState";
 import { queued, transition } from "./uploadState";
 
 const logger = log.extend( "uploadHelpers.js" );
@@ -134,21 +134,26 @@ const run = async ( start: Uploading ): Promise<FinishedUpload> => {
   return state;
 };
 
-// The uploads since the app started, keyed by observation uuid: a promise while one is in progress, then how it ended.
+// Uploads in progress, and those that failed since the app started, keyed by observation uuid.
 // Posting starts an upload right away, and the home screen starts uploads for
 // all pending observations when it gets focus. Without this, both would upload
 // the same observation at the same time.
-const uploads = new Map<string, Promise<FinishedUpload> | FinishedUpload>( );
+// An uploaded one is dropped: when saving that it is done failed, it is still pending and has to run again.
+const uploads = new Map<string, Promise<FinishedUpload> | FailedUpload>( );
 
 const uploadObservation = async ( observation: UploadObservationPOJO ): Promise<FinishedUpload> => {
   const { uuid } = observation;
   const previous = uploads.get( uuid ) ?? queued;
-  if ( !( "status" in previous ) || previous.status === "uploaded" ) { return previous; }
+  if ( !( "status" in previous ) ) { return previous; }
 
   const upload = run( transition( previous, { type: "start", observation } ) );
   uploads.set( uuid, upload );
   const finished = await upload;
-  uploads.set( uuid, finished );
+  if ( finished.status === "failed" ) {
+    uploads.set( uuid, finished );
+  } else {
+    uploads.delete( uuid );
+  }
   return finished;
 };
 

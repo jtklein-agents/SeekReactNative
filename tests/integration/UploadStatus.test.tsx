@@ -1,10 +1,12 @@
+import ImageResizer from "@bam.tech/react-native-image-resizer";
+
 import * as jwtApi from "../../api/jwt";
 import * as observationPhotosApi from "../../api/observationPhotos";
 import * as observationsApi from "../../api/observations";
 import type { ApiObservation } from "../../api/types";
 import { pendingUploads, saveUpload } from "../../localCollection/uploads";
-import * as photoHelpers from "../../utility/photoHelpers";
 import { uploadObservation } from "../../utility/uploadHelpers";
+import { failNextWrite } from "../helpers/localCollection";
 import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 import { signIn } from "../helpers/signIn";
 
@@ -27,7 +29,8 @@ const serverCreatesObservation = ( ) => jest.spyOn( observationsApi, "createObse
 const openHome = ( ) => renderApp( "Drawer", { screen: "Home" } );
 
 beforeEach( async ( ) => {
-  jest.spyOn( photoHelpers, "resizeImage" ).mockResolvedValue( "file:///resized.jpg" );
+  jest.spyOn( ImageResizer, "createResizedImage" )
+    .mockResolvedValue( { path: "/resized.jpg", uri: "file:///resized.jpg", size: 1, name: "resized.jpg", width: 1, height: 1 } );
   await signIn( );
 } );
 
@@ -93,7 +96,7 @@ describe( "The upload card on Home", ( ) => {
   it( "gives up on an observation whose photo is gone", async ( ) => {
     await queueObservation( );
     serverCreatesObservation( );
-    jest.mocked( photoHelpers.resizeImage ).mockResolvedValue( "" );
+    jest.mocked( ImageResizer.createResizedImage ).mockRejectedValue( new Error( "No such file" ) );
     openHome( );
 
     expect( await screen.findByText( "Upload failed. Error details: Photo can no longer be accessed on device." ) )
@@ -125,5 +128,25 @@ describe( "The upload card on Home", ( ) => {
     expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
     expect( createObservation ).toHaveBeenCalledTimes( 1 );
     expect( createObservationPhoto ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  it( "finishes an upload later when the phone could not save that it was done", async ( ) => {
+    const observation = await queueObservation( );
+    const createObservation = serverCreatesObservation( );
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" )
+      .mockImplementationOnce( async ( ) => {
+        failNextWrite( );
+        return {};
+      } )
+      .mockResolvedValue( {} );
+    await uploadObservation( observation );
+    const [stillPending] = await pendingUploads( );
+    expect( stillPending.uuid ).toBe( observation.uuid );
+
+    openHome( );
+
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    expect( await pendingUploads( ) ).toEqual( [] );
+    expect( createObservation ).toHaveBeenCalledTimes( 1 );
   } );
 } );

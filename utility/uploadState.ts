@@ -54,5 +54,5 @@ function transition( state: UploadState, event: Start | Authorized | Created | P
   }
 }
 
-export type { FinishedUpload, UploadFailure, Uploading, UploadState };
+export type { Failed as FailedUpload, FinishedUpload, UploadFailure, Uploading, UploadState };
 export { queued, transition };
