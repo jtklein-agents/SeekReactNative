@@ -11,6 +11,7 @@ import {
   saveUploadFailed,
   saveUploadSucceeded,
 } from "../../../localCollection/uploads";
+import { makeCoordinates } from "../../factories";
 
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
@@ -31,8 +32,7 @@ const observation = {
   geoprivacy: "open",
   captive_flag: false,
   place_guess: null,
-  latitude: 1,
-  longitude: 2,
+  ...makeCoordinates( 1, 2 ),
   positional_accuracy: null,
   description: null,
   vision: true,
