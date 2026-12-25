@@ -1,6 +1,8 @@
 // Seek's domain types. Components and utility code both import them from here; utility code never imports components.
 
 import type { MaybeCoordinates } from "../utility/coordinates";
+import type { ObservationDate } from "../utility/observationDate";
+import type { TaxonId } from "../utility/taxonId";
 
 export interface Prediction {
   name: string;
@@ -14,7 +16,8 @@ export type LocatedImage = MaybeCoordinates & {
   // untruncated coordinates, only set for logged-in users to post to iNat
   preciseCoords?: MaybeCoordinates & { accuracy: number | null };
   uri: string;
-  time: number;
+  // null when a gallery photo has none
+  date: ObservationDate | null;
   // true when the photo was taken with the live camera, not picked from the gallery
   arCamera?: boolean;
 };
@@ -24,7 +27,7 @@ export type ObservationImage = LocatedImage & {
 };
 // the species or common ancestor the photo was matched to
 export interface MatchTaxon {
-  taxaId: number;
+  taxaId: TaxonId;
   scientificName: string;
   // null when the default photo could not be fetched
   speciesSeenImage: string | null | undefined;
@@ -61,7 +64,7 @@ export interface PostTaxon {
 
 // a taxon from the EnvConfig.apiURL/taxa/nearby query
 export interface NearbyTaxon {
-  id: number;
+  id: TaxonId;
   name: string;
   iconic_taxon_id: number;
   default_photo: {

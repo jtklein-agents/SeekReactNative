@@ -4,8 +4,11 @@ import React, { useCallback, useState } from "react";
 import { fetchTaxon } from "../../api/taxa";
 import { addToCollection, fetchSpeciesSeenDate } from "../../localCollection/observations";
 import type { Observation, ObservationImage, Prediction } from "../../types/domain";
+import { loadedOr } from "../../utility/asyncResult";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
+import type { TaxonId } from "../../utility/taxonId";
+import { parseTaxonId } from "../../utility/taxonId";
 
 const ObservationContext = React.createContext<
   {
@@ -37,7 +40,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     return iconicTaxonId[0] || 1;
   };
 
-  const fetchPhoto = useCallback( async ( id: number ): Promise<string | undefined | null> => {
+  const fetchPhoto = useCallback( async ( id: TaxonId ): Promise<string | undefined | null> => {
     // probably should break this into a helper function to use in other places
     // like species nearby fetches for better offline experience
     const fetchWithTimeout = ( timeout: number ) => Promise.race( [
@@ -62,13 +65,13 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     }
   }, [] );
 
-  const handleSpecies = async ( image: ObservationImage, param: Prediction ) => {
+  const handleSpecies = async ( image: ObservationImage, param: Prediction, id: TaxonId ) => {
     const { errorCode, latitude } = image;
     const species = Object.assign( { }, param );
 
     const createSpecies = ( photo: string | null | undefined, seenDate: string | null ) => {
       return {
-        taxaId: Number( species.taxon_id ),
+        taxaId: id,
         speciesSeenImage: photo,
         scientificName: species.name,
         seenDate,
@@ -78,7 +81,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     const createObservationForRealm = () => {
       return {
         taxon: {
-          id: Number( species.taxon_id ),
+          id,
           name: species.name,
           iconic_taxon_id: checkForIconicTaxonId( species.ancestor_ids ),
           ancestor_ids: species.ancestor_ids,
@@ -86,9 +89,9 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       };
     };
 
-    const seenDate = await fetchSpeciesSeenDate( Number( species.taxon_id ) );
+    const seenDate = await fetchSpeciesSeenDate( id );
     console.log( "fetchSpeciesSeenDate result:", seenDate );
-    const mediumPhoto = await fetchPhoto( species.taxon_id );
+    const mediumPhoto = await fetchPhoto( id );
     console.log( "fetchPhoto result:", mediumPhoto );
 
     if ( !seenDate ) {
@@ -105,12 +108,12 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     return taxon;
   };
 
-  const handleAncestor = useCallback( async ( ancestor: Prediction ) => {
-    const photo = await fetchPhoto( ancestor.taxon_id );
+  const handleAncestor = useCallback( async ( ancestor: Prediction, id: TaxonId ) => {
+    const photo = await fetchPhoto( id );
     console.log( "fetchPhoto result:", photo );
 
     return {
-      taxaId: ancestor.taxon_id,
+      taxaId: id,
       speciesSeenImage: photo,
       scientificName: ancestor.name,
       rank: ancestor.rank_level,
@@ -129,12 +132,15 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     console.log( "checkForSpecies result:", species );
     const ancestor = checkForAncestor( predictions );
     console.log( "checkForAncestor result:", ancestor );
+    // null leaves the photo unidentified
+    const match = species ?? ancestor;
+    const id = match && loadedOr( parseTaxonId( Number( match.taxon_id ), "the vision model" ), null );
     let taxon;
-    if ( species ) {
-      taxon = await handleSpecies( image, species );
+    if ( species && id !== null ) {
+      taxon = await handleSpecies( image, species, id );
       console.log( "handleSpecies result:", taxon );
-    } else if ( ancestor ) {
-      taxon = await handleAncestor( ancestor );
+    } else if ( ancestor && id !== null ) {
+      taxon = await handleAncestor( ancestor, id );
       console.log( "handleAncestor result:", taxon );
     }
     setObservation( { image, taxon } );
