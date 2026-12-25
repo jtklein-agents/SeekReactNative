@@ -114,6 +114,14 @@ describe( "deleteObservation", () => {
     expect( realm.objects( BadgeRealm )[0].earned ).toBe( false );
   } );
 
+  it( "removes an observation without a photo", async () => {
+    realm.write( () => realm.delete( realm.objects( PhotoRealm ) ) );
+
+    await deleteObservation( makeTaxonId( 1 ) );
+
+    expect( ( await observations() ).map( ( o ) => o.taxon?.id ) ).toEqual( [2] );
+  } );
+
   it( "leaves the collection alone for an unknown taxon", async () => {
     await deleteObservation( makeTaxonId( 99 ) );
 
