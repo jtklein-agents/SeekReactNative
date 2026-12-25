@@ -3,7 +3,7 @@ import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../types/domain";
 import type { MaybeCoordinates } from "../utility/coordinates";
-import { formatShortMonthDayYear, yearRange } from "../utility/dateHelpers";
+import { yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
 import { invariant } from "../utility/invariant";
 import type { ObservationDate } from "../utility/observationDate";
@@ -71,9 +71,10 @@ const deleteObservation = async ( taxonId: TaxonId ): Promise<void> => {
       realm.delete( photoObjToDelete );
       realm.delete( obsToDelete );
       realm.delete( taxonToDelete );
-      invariant( obsToDelete.length === 0, `taxon ${taxonId} has no observation left` );
       return { backupUri };
     } );
+    const left = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxonId ).length;
+    invariant( left === 0, `taxon ${taxonId} has no observation left` );
     if ( !deleted ) {
       return;
     }
@@ -101,24 +102,6 @@ const speciesCount = async ( ): Promise<number> => {
   const realm = await Realm.open( realmConfig );
   return realm.objects( TaxonRealm ).length;
 };
-
-// the date the taxon was seen, for display; null when not seen or on any failure
-const fetchSpeciesSeenDate = ( taxaId: TaxonId ): Promise<string | null> => (
-  new Promise( ( resolve ) => {
-    Realm.open( realmConfig )
-      .then( ( realm: Realm ) => {
-        const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
-        if ( seenTaxaIds.includes( taxaId ) ) {
-          const { date } = observationToPOJO( realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxaId )[0] );
-          resolve( date && formatShortMonthDayYear( date ) );
-        } else {
-          resolve( null );
-        }
-      } ).catch( () => {
-        resolve( null );
-      } );
-  } )
-);
 
 const checkForPowerUsers = ( length: number, newLength: number ) => {
   if ( length < newLength ) {
@@ -151,6 +134,7 @@ const addToCollection = async ( observation: {
 
   Realm.open( realmConfig ).then( ( realm ) => {
     const { length } = realm.objects( TaxonRealm );
+    invariant( !realm.objectForPrimaryKey( TaxonRealm, taxon.id ), `taxon ${taxon.id} is new to the collection` );
 
     realm.write( ( ) => {
       let defaultPhoto;
@@ -178,7 +162,6 @@ const addToCollection = async ( observation: {
       } );
     } );
     const newLength = realm.objects( TaxonRealm ).length;
-    invariant( newLength === length + 1, `adding taxon ${taxon.id} took the collection from ${length} to ${newLength} species` );
     checkForPowerUsers( length, newLength );
   } ).catch( ( e ) => {
     console.log( e, "error adding to collection" );
@@ -224,7 +207,6 @@ export type { DatedObservation };
 export {
   addToCollection,
   deleteObservation,
-  fetchSpeciesSeenDate,
   observationOfTaxon,
   observations,
   observationsInYear,

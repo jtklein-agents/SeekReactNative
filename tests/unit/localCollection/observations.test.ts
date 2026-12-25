@@ -10,7 +10,6 @@ import TaxonRealm from "../../../localCollection/models/TaxonRealm";
 import {
   addToCollection,
   deleteObservation,
-  fetchSpeciesSeenDate,
   observationOfTaxon,
   observations,
   observationsInYear,
@@ -60,7 +59,6 @@ describe( "observations", () => {
     addObservation( 3, "Pinus strobus", date );
 
     expect( ( await observationOfTaxon( makeTaxonId( 3 ) ) )?.date ).toBeNull();
-    expect( await fetchSpeciesSeenDate( makeTaxonId( 3 ) ) ).toBeNull();
     expect( await observations() ).toHaveLength( 3 );
   } );
 
@@ -149,13 +147,6 @@ describe( "observationOfTaxon", () => {
 describe( "speciesCount", () => {
   it( "counts the taxa in the collection", async () => {
     expect( await speciesCount() ).toBe( 2 );
-  } );
-} );
-
-describe( "fetchSpeciesSeenDate", () => {
-  it( "formats the date the taxon was seen, or null when it was not", async () => {
-    expect( await fetchSpeciesSeenDate( makeTaxonId( 1 ) ) ).toMatch( /2024/ );
-    expect( await fetchSpeciesSeenDate( makeTaxonId( 99 ) ) ).toBeNull();
   } );
 } );
 

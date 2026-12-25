@@ -33,7 +33,9 @@ export interface MatchTaxon {
   speciesSeenImage: string | null | undefined;
   // only set for a common ancestor match
   rank?: number;
-  // only set for a species match; null when the species is new to the user
+  // the next two are only set for a species match
+  isSeen?: boolean;
+  // null when the species is new to the user, or the date of its observation is unknown
   seenDate?: string | null;
 }
 export interface Observation {

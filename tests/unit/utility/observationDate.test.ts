@@ -14,6 +14,7 @@ describe( "parseObservationDate", () => {
   it.each( [
     ["2018:03:30 21:14:00", new Date( 2018, 2, 30, 21, 14, 0 )],
     ["2024:02:29 00:00:00", new Date( 2024, 1, 29 )],
+    ["1900:01:01 00:00:00", new Date( 1900, 0, 1 )],
     ["1970:01:01 00:00:01", new Date( 1970, 0, 1, 0, 0, 1 )],
     ["1969:12:31 23:59:59", new Date( 1969, 11, 31, 23, 59, 59 )],
   ] )( "reads %s from a photo as local time", ( text, date ) => {
@@ -25,8 +26,10 @@ describe( "parseObservationDate", () => {
   } );
 
   it.each( [
-    // zero
+    // zero, also as older versions stored it
     [new Date( 0 )],
+    [new Date( 1970, 0, 1 )],
+    [new Date( 1899, 10, 30 )],
     ["1970:01:01 00:00:00"],
     ["0000:00:00 00:00:00"],
     [0],
@@ -37,6 +40,7 @@ describe( "parseObservationDate", () => {
     ["2018:03:30 24:00:00"],
     ["2018:03:30 10:61:00"],
     ["0018:03:30 10:00:00"],
+    ["1899:12:31 23:59:59"],
     // not how EXIF writes it
     ["2018-03-30T21:14:00"],
     ["2018:03:30"],

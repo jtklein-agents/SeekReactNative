@@ -2,9 +2,10 @@ import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
 import { fetchTaxon } from "../../api/taxa";
-import { addToCollection, fetchSpeciesSeenDate } from "../../localCollection/observations";
+import { addToCollection, observationOfTaxon } from "../../localCollection/observations";
 import type { Observation, ObservationImage, Prediction } from "../../types/domain";
-import { loadedOr } from "../../utility/asyncResult";
+import { loadedOr, settleLocal } from "../../utility/asyncResult";
+import { formatShortMonthDayYear } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
 import type { TaxonId } from "../../utility/taxonId";
@@ -69,11 +70,12 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     const { errorCode, latitude } = image;
     const species = Object.assign( { }, param );
 
-    const createSpecies = ( photo: string | null | undefined, seenDate: string | null ) => {
+    const createSpecies = ( photo: string | null | undefined, isSeen: boolean, seenDate: string | null ) => {
       return {
         taxaId: id,
         speciesSeenImage: photo,
         scientificName: species.name,
+        isSeen,
         seenDate,
       };
     };
@@ -89,12 +91,13 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       };
     };
 
-    const seenDate = await fetchSpeciesSeenDate( id );
-    console.log( "fetchSpeciesSeenDate result:", seenDate );
+    const seen = loadedOr( await settleLocal( observationOfTaxon( id ), "seen species" ), null );
+    const seenDate = seen?.date ? formatShortMonthDayYear( seen.date ) : null;
+    console.log( "seenDate:", seenDate );
     const mediumPhoto = await fetchPhoto( id );
     console.log( "fetchPhoto result:", mediumPhoto );
 
-    if ( !seenDate ) {
+    if ( !seen ) {
       const newObs = createObservationForRealm( );
       await addToCollection( newObs, image );
       console.log( "addToCollection resolved" );
@@ -104,7 +107,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
         createLocationAlert( errorCode );
       }
     }
-    const taxon = createSpecies( mediumPhoto, seenDate );
+    const taxon = createSpecies( mediumPhoto, seen !== null, seenDate );
     return taxon;
   };
 

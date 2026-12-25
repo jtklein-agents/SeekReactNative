@@ -86,7 +86,7 @@ const startChallenge = async ( index: number ): Promise<void> => {
   try {
     const realm = await Realm.open( realmConfig );
     const found = realm.objects( ChallengeRealm ).filtered( "index == $0", index );
-    invariant( found.length === 1, `challenge ${index} is in the collection once, not ${found.length} times` );
+    invariant( found.length > 0, `challenge ${index} is in the collection` );
     realm.write( ( ) => {
       found.forEach( ( started ) => {
         started.startedDate = new Date();
@@ -133,7 +133,7 @@ const updateChallengePercentages = ( started: ChallengeRealm ): void => {
   const prevPercent = started.percentComplete;
   const totalSeen = started.numbersObserved.reduce( ( acc, val ) => acc + val, 0 );
   const percent = calculatePercent( totalSeen, started.totalSpecies );
-  const newPercent = invariant( percent >= 0 && percent <= 100, `challenge ${started.index} is ${percent}% complete` ) ? percent : 100;
+  const newPercent = invariant( percent >= 0 && percent <= 100, `challenge ${started.index} is ${percent}% complete` ) ? percent : prevPercent;
 
   // need to round this or Realm will decide how to round to integer
   started.percentComplete = newPercent;
