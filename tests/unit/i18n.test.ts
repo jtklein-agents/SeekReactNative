@@ -11,14 +11,14 @@ describe( "pluralization", ( ) => {
     expect( fewForm ).not.toEqual( otherForm );
   } );
 
-  it( "should use the one form for a count of 1 with the default rule", ( ) => {
+  it( "should use the one form for a count of 1 only in English", ( ) => {
     expect( i18n.t( "results.error_downtime_plural", { count: 1, locale: "en" } ) )
       .toEqual( "Service temporarily unavailable. Please try again in 1 hour." );
     expect( i18n.t( "results.error_downtime_plural", { count: 2, locale: "en" } ) )
       .toEqual( "Service temporarily unavailable. Please try again in 2 hours." );
   } );
 
-  it( "should fall back to the other form for a count of 0 without a zero form", ( ) => {
+  it( "should use the other form for a count of 0 in English", ( ) => {
     expect( i18n.t( "seek_year_in_review.x_new_species", { count: 0, locale: "en" } ) )
       .toEqual( "0 new species" );
   } );
@@ -39,7 +39,7 @@ describe( "plural form", ( ) => {
   const counts = [...Array( 1001 ).keys( ), 1_000_000, 1_000_001, 2_000_000];
   const forms = ["zero", "one", "two", "few", "many", "other"];
   const languages = Object.keys( i18n.translations );
-  // what a device set to that language and a region reports
+  // a device reports a region too, such as ru-RU; any region gives the language's rule
   const deviceTags = languages.filter( l => !l.includes( "-" ) ).map( l => `${l}-${l.toUpperCase( )}` );
 
   beforeAll( ( ) => {

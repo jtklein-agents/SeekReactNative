@@ -77,15 +77,15 @@ const i18n = new I18n( {
 
 i18n.enableFallback = true;
 
+// default is overwritten only for its type: make-plural puts all rules in it again
 const pluralRules: Record<string, typeof makePlural.ar> = { ...makePlural, default: makePlural.en };
 const hasTranslations = ( language: string ) => language in i18n.translations;
 
 // make-plural has the plural rules of Unicode, like Intl.PluralRules, which Hermes lacks.
 const registerPluralRule = ( name: string, getLocale: ( ) => string ) => {
   i18n.pluralization.register( name, ( _i18n, count ) => {
-    const locale = getLocale( );
     // The language of the text shown: a device says "ru-RU", and gets English when there is no translation
-    const language = [locale, locale.split( "-" )[0]].find( hasTranslations ) ?? "en";
+    const language = i18n.locales.get( getLocale( ) ).find( hasTranslations ) ?? "en";
     // pt.json is the Portuguese of Portugal, where 0 is plural
     const rule = language === "pt" ? pluralRules.pt_PT : pluralRules[language.split( "-" )[0]];
     // some texts lack a form
