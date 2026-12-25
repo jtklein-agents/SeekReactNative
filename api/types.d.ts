@@ -89,6 +89,11 @@ export interface ApiObservation {
   uuid: string;
 }
 
+export interface ApiCreatedObservation {
+  id: number;
+  uuid: string;
+}
+
 export interface ApiUser {
   icon_url: string | null;
   id: number;
