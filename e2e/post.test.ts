@@ -1,8 +1,8 @@
-import { by, device, element, waitFor } from "detox";
+import { by, device, element } from "detox";
 import * as byHand from "tests/fixtures/api/byHand";
 
 import { sentTo } from "./fakeServer";
-import { openCamera, openMenuItem, relaunch, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
+import { exists, openCamera, openMenuItem, relaunch, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
 
 const LATITUDE = 52.52;
 const LONGITUDE = 13.4;
@@ -23,7 +23,7 @@ describe( "a post to iNaturalist", ( ) => {
     // the first tap outside a field only closes the keyboard
     await tap( by.text( "PASSWORD" ) );
     await tap( by.text( "LOG IN" ) );
-    await waitFor( element( by.text( "You’ve linked an iNaturalist account to Seek!" ) ) ).toExist( ).withTimeout( 15_000 );
+    await exists( by.text( "You’ve linked an iNaturalist account to Seek!" ) );
     // iOS offers to save the password, and its sheet goes with the app; the login stays
     await relaunch( );
 
@@ -37,8 +37,11 @@ describe( "a post to iNaturalist", ( ) => {
     await openMenuItem( "home" );
     await seen( by.text( "1 observation uploaded!" ) );
 
-    const [observation] = sentTo( "POST /observations" );
-    const [photo] = sentTo( "POST /observation_photos" );
+    const observations = sentTo( "POST /observations" );
+    const photos = sentTo( "POST /observation_photos" );
+    // the post and the home screen both start uploads, but each is sent once
+    expect( [observations.length, photos.length] ).toEqual( [1, 1] );
+    const [[observation], [photo]] = [observations, photos];
     expect( JSON.parse( observation.body ) ).toMatchObject( { observation: {
       taxon_id: 51779,
       latitude: expect.closeTo( LATITUDE, 4 ),

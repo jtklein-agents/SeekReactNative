@@ -32,7 +32,8 @@ const answerTo = ( request: string ) => {
   const { status, body } = answers.get( route( request ) ) ?? { status: 404 };
   // the app waits for the species it asked for
   const [, id] = ID.exec( request.split( "?" )[0] ) ?? [];
-  const json = JSON.stringify( body ?? "" ).replaceAll( `"id":${taxon.body.results[0].id},`, `"id":${id ?? taxon.body.results[0].id},` );
+  const recorded = JSON.stringify( body ?? "" );
+  const json = id ? recorded.replaceAll( `"id":${taxon.body.results[0].id},`, `"id":${id},` ) : recorded;
   // photos would come from the internet; without one the app shows its placeholder
   return { status, json: json.replace( /https:[^"]*\.(jpe?g|png)/g, `${EnvConfig.apiHost}/no-photo` ) };
 };

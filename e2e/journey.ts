@@ -9,6 +9,9 @@ const MATCH_TIMEOUT = 60_000;
 
 const seen = ( matcher: Detox.NativeMatcher, timeout = TIMEOUT ) => waitFor( element( matcher ) ).toBeVisible( ).withTimeout( timeout );
 
+// for what is below the fold or only on screen for a moment
+const exists = ( matcher: Detox.NativeMatcher ) => waitFor( element( matcher ).atIndex( 0 ) ).toExist( ).withTimeout( TIMEOUT );
+
 const tap = async ( matcher: Detox.NativeMatcher, timeout = TIMEOUT ) => {
   await seen( matcher, timeout );
   await element( matcher ).tap( );
@@ -47,7 +50,7 @@ const skipIntroduction = async ( ) => {
 
 // a second drawer opens over the first with each match, so the menu can be on screen and behind it
 const tapVisible = async ( matcher: Detox.NativeMatcher ) => {
-  await waitFor( element( matcher ).atIndex( 0 ) ).toExist( ).withTimeout( TIMEOUT );
+  await exists( matcher );
   const attributes = await element( matcher ).getAttributes( );
   const index = "elements" in attributes ? attributes.elements.findIndex( ( { visible } ) => visible ) : 0;
   await element( matcher ).atIndex( index ).tap( );
@@ -72,6 +75,7 @@ const takePhoto = async ( ) => {
 
 export {
   closeWelcome,
+  exists,
   MATCH_TIMEOUT,
   openCamera,
   openMenuItem,
