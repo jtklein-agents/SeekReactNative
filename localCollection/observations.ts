@@ -111,7 +111,7 @@ const checkForPowerUsers = ( length: number, newLength: number ) => {
   }
 };
 
-// resolves once the observation is written; badges and challenges are updated later
+// resolves after the write, also when it failed; badges and challenges are updated later
 const addToCollection = async ( observation: {
   taxon: {
     id: TaxonId;
@@ -168,7 +168,7 @@ const addToCollection = async ( observation: {
   } );
 };
 
-// swaps in a new photo and location for the taxon's observation; resolves once they are written
+// sets a new photo and location for the taxon's observation; resolves after the write, also when it failed
 const replacePhoto = async ( id: TaxonId, image: MaybeCoordinates & {
   uri: string;
   date: ObservationDate | null;
@@ -185,11 +185,14 @@ const replacePhoto = async ( id: TaxonId, image: MaybeCoordinates & {
   await Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( () => {
       const obsToEdit = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", id )[0];
-      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
-      if ( !photoToEdit ) {
-        invariant( false, `taxon ${id} has a photo to replace` );
+      const taxon = obsToEdit?.taxon;
+      if ( !taxon ) {
+        invariant( false, `taxon ${id} has an observation to edit` );
         return;
       }
+      // an observation can be without a photo
+      const photoToEdit = taxon.defaultPhoto ?? realm.create( PhotoRealm, {} );
+      taxon.defaultPhoto = photoToEdit;
 
       obsToEdit.latitude = latitude;
       obsToEdit.longitude = longitude;

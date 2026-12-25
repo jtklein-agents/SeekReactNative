@@ -165,7 +165,6 @@ describe( "addToCollection", () => {
   it( "adds the observation with its taxon, photo, date and location", async () => {
     await addToCollection( observation, image );
 
-    await waitFor( async () => expect( await observationOfTaxon( makeTaxonId( 3 ) ) ).not.toBeNull() );
     const added = await observationOfTaxon( makeTaxonId( 3 ) );
     expect( added?.date ).toEqual( image.date );
     expect( added?.latitude ).toBe( 10 );
@@ -177,7 +176,6 @@ describe( "addToCollection", () => {
     const before = new Date();
     await addToCollection( observation, { ...image, date: null } );
 
-    await waitFor( async () => expect( await observationOfTaxon( makeTaxonId( 3 ) ) ).not.toBeNull() );
     const { date } = ( await observationOfTaxon( makeTaxonId( 3 ) ) )!;
     expect( date!.getTime() ).toBeGreaterThanOrEqual( before.getTime() );
   } );
@@ -197,10 +195,12 @@ describe( "addToCollection", () => {
 
 describe( "replacePhoto", () => {
   it( "swaps in the new photo and location for the taxon's observation", async () => {
-    await replacePhoto( makeTaxonId( 1 ), { uri: "file:///new.jpg", ...makeCoordinates( 10, 20 ), date: null } );
+    const date = observedNow();
+    await replacePhoto( makeTaxonId( 1 ), { uri: "file:///new.jpg", ...makeCoordinates( 10, 20 ), date } );
 
-    await waitFor( async () => expect( ( await observationOfTaxon( makeTaxonId( 1 ) ) )?.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///new.jpg" ) );
     const replaced = await observationOfTaxon( makeTaxonId( 1 ) );
+    expect( replaced?.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///new.jpg" );
+    expect( replaced?.taxon?.defaultPhoto?.lastUpdated ).toEqual( date );
     expect( replaced?.latitude ).toBe( 10 );
     expect( replaced?.longitude ).toBe( 20 );
   } );

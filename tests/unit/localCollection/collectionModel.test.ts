@@ -60,7 +60,7 @@ const imageOf = ( { day, photo, latitude }: Omit<Entry, "species"> ) => {
     errorCode: 0,
     // an image can lack a uri, whatever its type says
     uri: photo as string,
-    ...makeCoordinates( latitude, 1 ),
+    ...makeCoordinates( latitude, latitude + 1 ),
     date: date.status === "loaded" ? date.data : null,
   };
 };
@@ -77,12 +77,13 @@ const anyChange = fc.oneof(
   { weight: 4, arbitrary: fc.record( { type: fc.constant( "add" as const ), species: anySpecies, ...anyImage, photo: fc.option( anyImage.photo ) } ) },
   { weight: 3, arbitrary: fc.record( { type: fc.constant( "delete" as const ), species: anySpecies } ) },
   { weight: 1, arbitrary: fc.record( { type: fc.constant( "replacePhoto" as const ), species: anySpecies, ...anyImage } ) },
+  { weight: 2, arbitrary: fc.record( { type: fc.constant( "upload" as const ), species: anySpecies } ) },
 );
 
 type Change = typeof anyChange extends fc.Arbitrary<infer T> ? T : never;
 
 const anyStep = fc.oneof(
-  { weight: 6, arbitrary: anyChange },
+  { weight: 8, arbitrary: anyChange },
   // the user is faster than the collection, on different species
   {
     weight: 2,
@@ -91,7 +92,6 @@ const anyStep = fc.oneof(
       changes: fc.uniqueArray( anyChange, { selector: change => change.species, minLength: 2, maxLength: 3 } ),
     } ),
   },
-  { weight: 2, arbitrary: fc.record( { type: fc.constant( "upload" as const ), species: anySpecies } ) },
   {
     weight: 2,
     arbitrary: fc.record( {
@@ -102,30 +102,6 @@ const anyStep = fc.oneof(
   },
   { weight: 1, arbitrary: fc.record( { type: fc.constant( "seeUploads" as const ) } ) },
 );
-
-// Makes the change in the model, and returns the call that makes it in the collection
-const change = ( model: Map<number, Entry>, step: Change ): ( () => Promise<unknown> ) => {
-  const { species } = step;
-  const id = makeTaxonId( species );
-  const seen = model.get( species );
-  if ( step.type === "delete" ) {
-    model.delete( species );
-    return () => deleteObservation( id );
-  }
-  if ( step.type === "add" ) {
-    // the app only adds species that are new to the collection
-    if ( seen ) { return () => Promise.resolve(); }
-    model.set( species, { species, day: step.day, photo: step.photo, latitude: step.latitude } );
-    return () => addToCollection(
-      { taxon: { id, name: `species ${species}`, iconic_taxon_id: 47126, ancestor_ids: [47126] } },
-      imageOf( step )
-    );
-  }
-  // the app only offers this for an observation with a photo
-  if ( !seen?.photo ) { return () => Promise.resolve(); }
-  model.set( species, { ...seen, photo: step.photo, latitude: step.latitude } );
-  return () => replacePhoto( id, imageOf( step ) );
-};
 
 const upload = async ( uploads: Upload[], species: number ) => {
   const { uuid } = await saveUpload( {
@@ -142,6 +118,31 @@ const upload = async ( uploads: Upload[], species: number ) => {
   uploads.push( { uuid: uuid!, species, status: "pending", isSeen: false } );
 };
 
+// Makes the change in the model, and returns the call that makes it in the collection
+const applyToModel = ( model: Map<number, Entry>, uploads: Upload[], step: Change ): ( () => Promise<unknown> ) => {
+  const { species } = step;
+  if ( step.type === "upload" ) { return () => upload( uploads, species ); }
+  const id = makeTaxonId( species );
+  const seen = model.get( species );
+  if ( step.type === "delete" ) {
+    model.delete( species );
+    return () => deleteObservation( id );
+  }
+  if ( step.type === "add" ) {
+    // the app only adds species that are new to the collection
+    if ( seen ) { return () => Promise.resolve(); }
+    model.set( species, { species, day: step.day, photo: step.photo, latitude: step.latitude } );
+    return () => addToCollection(
+      { taxon: { id, name: `species ${species}`, iconic_taxon_id: 47126, ancestor_ids: [47126] } },
+      imageOf( step )
+    );
+  }
+  // the app only offers this for a species the user has seen
+  if ( !seen ) { return () => Promise.resolve(); }
+  model.set( species, { ...seen, photo: step.photo, latitude: step.latitude } );
+  return () => replacePhoto( id, imageOf( step ) );
+};
+
 const finishUpload = async ( uploads: Upload[], nth: number, status: "succeeded" | "failed" ) => {
   const pending = uploads.filter( u => u.status === "pending" );
   if ( pending.length === 0 ) { return; }
@@ -153,21 +154,28 @@ const finishUpload = async ( uploads: Upload[], nth: number, status: "succeeded"
 };
 
 const expectSame = async ( model: Map<number, Entry>, uploads: Upload[] ) => {
-  const stored = await observations();
-  expect( stored.map( ( { taxon, date, latitude } ) => ( {
+  // all at once, so that no read gives a late write the time to finish before the next
+  const [stored, count, pending, succeeded] = await Promise.all( [
+    observations(),
+    speciesCount(),
+    pendingUploads(),
+    checkForNumSuccessfulUploads(),
+  ] );
+  expect( stored.map( ( { taxon, date, latitude, longitude } ) => ( {
     species: taxon?.id,
     day: date && Math.round( ( date.getTime() - Date.UTC( 2024, 0, 0 ) ) / ( 24 * 60 * 60 * 1000 ) ),
     photo: taxon?.defaultPhoto?.mediumUrl ?? null,
     latitude,
+    longitude,
   } ) ).sort( ( a, b ) => Number( a.species ) - Number( b.species ) ) )
-    .toEqual( [...model.values()].sort( ( a, b ) => a.species - b.species ) );
+    .toEqual( [...model.values()].map( entry => ( { ...entry, longitude: entry.latitude + 1 } ) ).sort( ( a, b ) => a.species - b.species ) );
   const days = stored.map( ( { date } ) => Number( date ) );
   expect( days ).toEqual( [...days].sort( ( a, b ) => b - a ) );
-  expect( await speciesCount() ).toBe( model.size );
+  expect( count ).toBe( model.size );
 
-  expect( ( await pendingUploads() ).map( u => [u.uuid, u.taxon_id] ) )
-    .toEqual( uploads.filter( u => u.status === "pending" ).map( u => [u.uuid, u.species] ) );
-  expect( await checkForNumSuccessfulUploads() ).toBe( uploads.filter( u => u.status === "succeeded" && !u.isSeen ).length );
+  expect( pending.map( u => `${u.uuid} ${u.taxon_id}` ).sort() )
+    .toEqual( uploads.filter( u => u.status === "pending" ).map( u => `${u.uuid} ${u.species}` ).sort() );
+  expect( succeeded ).toBe( uploads.filter( u => u.status === "succeeded" && !u.isSeen ).length );
 };
 
 describe( "the local collection", () => {
@@ -176,40 +184,45 @@ describe( "the local collection", () => {
     const anySteps = fc.array( anyStep, { maxLength: 15, size: "max" } );
     const anyTurns = fc.array( fc.nat( 3 ), { minLength: 1, maxLength: 20 } );
 
-    await fc.assert( fc.asyncProperty( anySteps, anyTurns, async ( steps, anyTurnsToOpen ) => {
+    await fc.assert( fc.asyncProperty( anySteps, anyTurns, async ( steps, turnsPerOpen ) => {
       realm.write( () => realm.deleteAll() );
-      turnsToOpen = anyTurnsToOpen;
+      turnsToOpen = turnsPerOpen;
       opened = 0;
       // it keeps every call and result, which adds up to gigabytes in a long run
       open.mockClear();
       const model = new Map<number, Entry>();
       const uploads: Upload[] = [];
 
-      for ( const step of steps ) {
-        switch ( step.type ) {
-          case "atOnce":
-            await Promise.all( step.changes.map( c => change( model, c ) ).map( call => call() ) );
-            break;
-          case "upload":
-            await upload( uploads, step.species );
-            break;
-          case "finishUpload":
-            await finishUpload( uploads, step.nth, step.status );
-            break;
-          case "seeUploads":
-            await markUploadsAsSeen();
-            uploads.forEach( u => { u.isSeen = u.isSeen || u.status === "succeeded"; } );
-            break;
-          case "add":
-          case "delete":
-          case "replacePhoto":
-            await change( model, step )();
+      try {
+        for ( const step of steps ) {
+          switch ( step.type ) {
+            case "atOnce":
+              await Promise.all( step.changes.map( c => applyToModel( model, uploads, c ) ).map( call => call() ) );
+              break;
+            case "finishUpload":
+              await finishUpload( uploads, step.nth, step.status );
+              break;
+            case "seeUploads":
+              await markUploadsAsSeen();
+              uploads.forEach( u => { u.isSeen = u.isSeen || u.status === "succeeded"; } );
+              break;
+            case "add":
+            case "delete":
+            case "replacePhoto":
+            case "upload":
+              await applyToModel( model, uploads, step )();
+          }
+          // right away, as a screen that reloads its list does
+          await expectSame( model, uploads );
         }
-        // right away, as a screen that reloads its list does
-        await expectSame( model, uploads );
+      } finally {
+        // the collection updates badges and challenges in the background, so let that finish before the next sequence
+        await turns( 20 );
       }
-      // the collection updates badges and challenges in the background, so let that finish before the next sequence
-      await turns( 20 );
-    } ), { numRuns: 100 } );
+    } ), {
+      numRuns: 100,
+      // ends a long search for the shortest sequence, so that the seed is printed before jest gives up
+      plugins: [fc.interruptAfterTimeLimit( 40 * 1000 )],
+    } );
   } );
 } );
