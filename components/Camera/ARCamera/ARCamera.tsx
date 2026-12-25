@@ -230,8 +230,8 @@ const ARCamera = ( ) => {
 
   const filterByTaxonId = useCallback( ( id: string | null, filter: boolean ) => {
     setFilter( { taxonId: id, negativeFilter: filter } );
-    restart( );
-  }, [restart] );
+    setState( ( current ) => ( isLive( current ) ? transition( current, { type: "changeFilter" } ) : current ) );
+  }, [] );
 
   const openGallery = ( ) => {
     setState( ( current ) => ( isLive( current ) ? transition( current, { type: "openGallery" } ) : current ) );
@@ -246,8 +246,12 @@ const ARCamera = ( ) => {
   const handleTaxaDetected = ( event: { predictions: Prediction[] } ) => {
     const { predictions } = event;
 
+    // a frame can still be on its way when the user takes a photo or opens the gallery
+    if ( !isLive( state ) ) {
+      return;
+    }
     // don't bother with trying to set predictions if a species timeout is in place
-    if ( speciesTimeoutSet.value ) {
+    if ( speciesTimeoutSet.value && state.status !== "loading" ) {
       return;
     }
 
@@ -257,7 +261,6 @@ const ARCamera = ( ) => {
     const unwantedTaxa = [1044608, 1044607, 973699, 152504, 1128037];
     wantedPredictions = wantedPredictions.filter( p => !unwantedTaxa.includes( p.taxon_id ) );
 
-    // a frame can still be on its way when the user takes a photo or opens the gallery
     setState( ( current ) => (
       isLive( current ) ? transition( current, { type: "detect", predictions: wantedPredictions } ) : current
     ) );
@@ -336,10 +339,12 @@ const ARCamera = ( ) => {
   }, [sortedPredictions, fail, takePhotoOptions, location, photoOutput] );
 
   const takePicture = useCallback( async () => {
-    if ( !isLive( state ) ) {
+    if ( state.status !== "scanning" ) {
       return;
     }
-    setState( ( current ) => ( isLive( current ) ? transition( current, { type: "pressShutter" } ) : current ) );
+    setState( ( current ) => (
+      current.status === "scanning" ? transition( current, { type: "pressShutter" } ) : current
+    ) );
 
     if ( Platform.OS === "ios" ) {
       await visionCameraTakePhoto( ( photo: HandledPhoto ) => savePhoto( photo ) );

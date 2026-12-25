@@ -5,7 +5,7 @@ import assertNever from "../../../utility/assertNever";
 type CameraFailure = { type: "permissions" } | { type: "camera" | "classifier" | "take"; reason?: string };
 
 // What the AR camera is doing
-// waiting for the first answer of the classifier
+// the camera starts, until the first answer of the classifier
 interface Loading { status: "loading" }
 interface Scanning { status: "scanning"; predictions: Prediction[] }
 // the shutter was pressed; the camera runs until it has the photo
@@ -25,7 +25,8 @@ interface Capture { type: "capture" }
 interface OpenGallery { type: "openGallery" }
 interface CloseGallery { type: "closeGallery" }
 interface Fail { type: "fail"; error: CameraFailure }
-// the screen came into focus or the filter changed
+interface ChangeFilter { type: "changeFilter" }
+// the screen came into focus, which starts the camera again
 interface Restart { type: "restart" }
 
 const loading: Loading = { status: "loading" };
@@ -50,15 +51,16 @@ const isLive = ( state: CameraState ): state is Live => state.status === "loadin
 
 // The only way from one state to the next. Each overload is a move that exists; any other fails the type-check.
 function transition( state: Live, event: Detect ): Scanning;
-function transition( state: Live, event: PressShutter ): Capturing;
+function transition( state: Scanning, event: PressShutter ): Capturing;
 function transition( state: Capturing, event: Capture ): Captured;
 function transition( state: Live, event: OpenGallery ): InGallery;
 function transition( state: InGallery, event: CloseGallery ): Live;
 function transition( state: CameraState, event: Fail ): Failed;
-function transition( state: CameraState, event: Restart ): Live;
+function transition( state: Live, event: ChangeFilter ): Live;
+function transition( state: CameraState, event: Restart ): Loading;
 function transition(
   state: CameraState,
-  event: Detect | PressShutter | Capture | OpenGallery | CloseGallery | Fail | Restart,
+  event: Detect | PressShutter | Capture | OpenGallery | CloseGallery | Fail | ChangeFilter | Restart,
 ): CameraState {
   switch ( event.type ) {
     case "detect":
@@ -73,11 +75,10 @@ function transition(
       return ( state as InGallery ).resume;
     case "fail":
       return { status: "failed", error: event.error };
+    case "changeFilter":
+      return state.status === "loading" ? state : { status: "scanning", predictions: [] };
     case "restart":
-      // the classifier has answered before, so there is nothing to wait for
-      return state.status === "loading" || state.status === "failed"
-        ? loading
-        : { status: "scanning", predictions: [] };
+      return loading;
     default:
       return assertNever( event );
   }

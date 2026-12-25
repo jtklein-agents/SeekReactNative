@@ -295,7 +295,8 @@ const ARCameraOverlay = ( {
           testID="takePhotoButton"
           onPress={takePicture}
           style={viewStyles.shadow}
-          disabled={pictureTaken}
+          // taking a photo fails until the camera has started
+          disabled={pictureTaken || !cameraLoaded}
         >
           <Image
             source={

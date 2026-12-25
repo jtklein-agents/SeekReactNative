@@ -41,6 +41,16 @@ describe( "The AR camera", ( ) => {
     expect( requestPermission ).toHaveBeenCalled( );
   } );
 
+  it( "takes no photo before the camera has started", async ( ) => {
+    // no frame reaches the classifier
+    jest.spyOn( visionCamera, "useFrameOutput" ).mockReturnValue( {} as ReturnType<typeof visionCamera.useFrameOutput> );
+    await openCamera( );
+    fireEvent.press( screen.getByTestId( TAKE_PHOTO ) );
+
+    expect( screen.getByTestId( TAKE_PHOTO ) ).toBeDisabled( );
+    expect( capturePhotoToFile ).not.toHaveBeenCalled( );
+  } );
+
   it( "shows the camera's error", async ( ) => {
     await openCamera( );
     act( ( ) => cameraProps( ).onError?.( new Error( "Session died" ) ) );
@@ -52,6 +62,7 @@ describe( "The AR camera", ( ) => {
   it( "says so when the photo can't be taken", async ( ) => {
     capturePhotoToFile.mockReset( ).mockRejectedValue( new Error( "Shutter stuck" ) );
     await openCamera( );
+    await screen.findByText( "Sempervivum tectorum" );
     fireEvent.press( screen.getByTestId( TAKE_PHOTO ) );
 
     expect( await screen.findByText( /^Sorry, we weren't able to capture your photo\s+Error: Shutter stuck$/ ) )

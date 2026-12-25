@@ -27,10 +27,6 @@ describe( "the AR camera", () => {
     expect( transition( capturing, { type: "capture" } ) ).toEqual( captured );
   } );
 
-  it( "takes a photo before it has seen anything", () => {
-    expect( transition( loading, { type: "pressShutter" } ) ).toEqual( { status: "capturing", predictions: [] } );
-  } );
-
   it.each( [loading, scanning] )( "goes on as it was after the gallery, from $status", ( state ) => {
     expect( transition( transition( state, { type: "openGallery" } ), { type: "closeGallery" } ) ).toEqual( state );
   } );
@@ -45,12 +41,13 @@ describe( "the AR camera", () => {
       .toEqual( { status: "failed", error: { type: "camera", reason: "Session died" } } );
   } );
 
-  it( "forgets what it saw on a restart, and waits for the classifier only if it has to", () => {
-    expect( transition( loading, { type: "restart" } ) ).toEqual( loading );
-    expect( transition( failed, { type: "restart" } ) ).toEqual( loading );
-    [scanning, capturing, captured, inGallery].forEach( ( state ) => {
-      expect( transition( state, { type: "restart" } ) ).toEqual( { status: "scanning", predictions: [] } );
-    } );
+  it( "forgets what it saw when the filter changes", () => {
+    expect( transition( loading, { type: "changeFilter" } ) ).toEqual( loading );
+    expect( transition( scanning, { type: "changeFilter" } ) ).toEqual( { status: "scanning", predictions: [] } );
+  } );
+
+  it.each( everyState )( "waits for the camera again after a restart, from $status", ( state ) => {
+    expect( transition( state, { type: "restart" } ) ).toEqual( loading );
   } );
 } );
 
@@ -59,10 +56,14 @@ describe( "an impossible move", () => {
   const moves = [
     // @ts-expect-error -- nobody pressed the shutter
     () => transition( scanning, { type: "capture" } ),
+    // @ts-expect-error -- the camera has not started yet
+    () => transition( loading, { type: "pressShutter" } ),
     // @ts-expect-error -- a photo is being taken already
     () => transition( capturing, { type: "pressShutter" } ),
     // @ts-expect-error -- the photo is matched to what the camera saw before it
     () => transition( captured, { type: "detect", predictions } ),
+    // @ts-expect-error -- the camera stays paused while the photo is matched
+    () => transition( captured, { type: "changeFilter" } ),
     // @ts-expect-error -- the camera is paused
     () => transition( inGallery, { type: "pressShutter" } ),
     // @ts-expect-error -- the error stays until a restart
@@ -70,6 +71,6 @@ describe( "an impossible move", () => {
   ];
 
   it( "does not compile", () => {
-    expect( moves ).toHaveLength( 5 );
+    expect( moves ).toHaveLength( 7 );
   } );
 } );
