@@ -28,5 +28,5 @@ export default {
   timeoutMS: 60_000,
   ignorePatterns: ["android", "fastlane", "ios"],
   clearTextReporter: { allowColor: false, logTests: false, reportTests: false },
-  reporters: ["clear-text", "html", "json", "progress"],
+  reporters: ["clear-text", "html", "progress"],
 };
