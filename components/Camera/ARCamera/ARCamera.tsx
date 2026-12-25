@@ -339,7 +339,7 @@ const ARCamera = ( ) => {
     if ( !isLive( state ) ) {
       return;
     }
-    setState( transition( state, { type: "pressShutter" } ) );
+    setState( ( current ) => ( isLive( current ) ? transition( current, { type: "pressShutter" } ) : current ) );
 
     if ( Platform.OS === "ios" ) {
       await visionCameraTakePhoto( ( photo: HandledPhoto ) => savePhoto( photo ) );

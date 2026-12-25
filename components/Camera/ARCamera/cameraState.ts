@@ -13,7 +13,7 @@ interface Capturing { status: "capturing"; predictions: Prediction[] }
 // the camera is paused while the photo is saved and matched
 interface Captured { status: "captured"; predictions: Prediction[] }
 // the camera is paused behind the photo gallery
-interface InGallery { status: "inGallery"; resume: Loading | Scanning }
+interface InGallery { status: "inGallery"; resume: Live }
 interface Failed { status: "failed"; error: CameraFailure }
 
 type Live = Loading | Scanning;

@@ -16,7 +16,7 @@ interface Props {
 
 const CameraError = ( { error }: Props ) => {
 
-  const setCameraErrorText = ( ) => {
+  const cameraErrorText = ( ) => {
     let errorText = i18n.t( `camera.error_${error.type}` );
 
     if ( error.type !== "permissions" && error.reason ) {
@@ -61,7 +61,7 @@ const CameraError = ( { error }: Props ) => {
   return (
     <View style={[viewStyles.blackBackground, viewStyles.center]}>
       <StyledText allowFontScaling={false} numberOfLines={23} style={[baseTextStyles.emptyStateWhite, textStyles.errorText]}>
-        {setCameraErrorText( )}
+        {cameraErrorText( )}
       </StyledText>
       {error.type === "permissions" && showPermissionsButton()}
       <View style={viewStyles.margin} />
