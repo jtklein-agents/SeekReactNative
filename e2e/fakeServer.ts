@@ -13,6 +13,7 @@ import taxon from "tests/fixtures/api/taxon.json";
 import EnvConfig from "../utility/envConfig.e2e-mock";
 
 interface Answer { request: string; status: number; body?: unknown }
+interface Received { route: string; authorization?: string; body: string }
 
 const ID = /\/(\d+)$/;
 
@@ -23,7 +24,8 @@ const route = ( request: string ) => {
 };
 
 const answers = new Map<string, Answer>( [
-  histogram, observations, similarSpecies, speciesCounts, speciesNearby, taxaAutocomplete, taxon, byHand.log,
+  histogram, observations, similarSpecies, speciesCounts, speciesNearby, taxaAutocomplete, taxon,
+  byHand.apiToken, byHand.createdObservation, byHand.createdObservationPhoto, byHand.log, byHand.oauthToken, byHand.userMe,
 ].map( answer => [route( answer.request ), answer] ) );
 
 const answerTo = ( request: string ) => {
@@ -36,12 +38,22 @@ const answerTo = ( request: string ) => {
 };
 
 let server: Server | undefined;
+let received: Received[] = [];
 
 const startServer = ( ) => new Promise<void>( ( resolve, reject ) => {
+  received = [];
   server = createServer( ( request, response ) => {
-    const { status, json } = answerTo( `${request.method} ${request.url}` );
-    response.writeHead( status, { "Content-Type": "application/json" } );
-    response.end( json );
+    const asked = `${request.method} ${request.url}`;
+    let body = "";
+    // keeps the bytes of a photo
+    request.setEncoding( "latin1" );
+    request.on( "data", ( chunk: string ) => { body += chunk; } );
+    request.on( "end", ( ) => {
+      received.push( { route: route( asked ), authorization: request.headers.authorization, body } );
+      const { status, json } = answerTo( asked );
+      response.writeHead( status, { "Content-Type": "application/json" } );
+      response.end( json );
+    } );
   } );
   server.once( "error", reject );
   server.listen( Number( new URL( EnvConfig.apiHost ).port ), resolve );
@@ -53,4 +65,7 @@ const stopServer = ( ) => new Promise<void>( ( resolve ) => {
   server?.closeAllConnections( );
 } );
 
-export { startServer, stopServer };
+// what the app sent, by route: sentTo( "POST /observations" )
+const sentTo = ( to: string ) => received.filter( request => request.route === to );
+
+export { sentTo, startServer, stopServer };
