@@ -4,8 +4,6 @@
 name: Mutation testing
 on:
   workflow_dispatch:
-  push:
-    branches: ['90-mutation-testing']
   schedule:
     - cron: '17 2 * * 1'
 
