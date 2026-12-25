@@ -252,7 +252,7 @@ const checkForChallengesCompleted = async ( ): Promise<{
 
     const challengeInProgress = challengeProgressIndex !== null
       ? realm.objects( ChallengeRealm )
-        .filtered( "index == $0 AND percentComplete != 100", Number( challengeProgressIndex ) )[0]
+        .filtered( "index == $0 AND percentComplete != 100", challengeProgressIndex )[0]
       : undefined;
     const challengeComplete = completed.length > Number( prevChallengesCompleted ) ? completed[0] : undefined;
 

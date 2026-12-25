@@ -97,9 +97,9 @@ const useTruncatedUserCoords = ( granted: boolean | null ): AsyncResult<Truncate
   const locationDenied = Platform.OS === "android" && !granted;
   const latitude = coords.status === "loaded" ? coords.data.latitude : null;
 
-  // reset while rendering when Android location permission is missing
-  if ( locationDenied && coords.status === "loaded" ) {
-    setCoords( { status: "loading" } );
+  // set while rendering when Android location permission is missing; granted is null until that is known
+  if ( locationDenied && granted === false && coords.status !== "failed" ) {
+    setCoords( { status: "failed", error: { type: "location" } } );
   }
 
   useEffect( ( ) => {
@@ -175,7 +175,7 @@ const useUploadedObservationCount = ( {
     } ).then( ( { total_results } ) => total_results ), "the number of posted observations" );
 
     return count.status === "loaded" && !year
-      ? settleLocal( saveObservationCount( count.data ), "the saved login" )
+      ? settleLocal( saveObservationCount( count.data ), "saving the number of posted observations" )
       : count;
   };
   return fetchObservationsMadeViaSeek( );

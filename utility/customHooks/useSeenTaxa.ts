@@ -2,20 +2,25 @@ import { useCallback } from "react";
 
 import { observationOfTaxon } from "../../localCollection/observations";
 import type { ObservationPOJO } from "../../localCollection/types";
-import type { AsyncResult, LocalCollectionError } from "../../types/asyncResult";
+import type { AsyncResult, LocalCollectionError, SettledResult } from "../../types/asyncResult";
 import { settleLocal } from "../asyncResult";
 import { useAsyncResult } from "./useAsyncResult";
 
+interface SeenTaxon {
+  id: number;
+  seen: SettledResult<ObservationPOJO | null, LocalCollectionError>;
+}
+
 // data is null for a taxon the user has not seen
 const useSeenTaxa = ( id: number | undefined ): AsyncResult<ObservationPOJO | null, LocalCollectionError> => {
-  const result = useAsyncResult( useCallback( ( ) => ( id === undefined
+  const result = useAsyncResult<SeenTaxon, never>( useCallback( ( ) => ( id === undefined
     ? null
-    : settleLocal( observationOfTaxon( id ).then( ( seen ) => ( { id, seen } ) ), "seen taxon" )
+    : settleLocal( observationOfTaxon( id ), "seen taxon" )
+      .then( ( seen ) => ( { status: "loaded" as const, data: { id, seen } } ) )
   ), [id] ) );
 
-  if ( result.status !== "loaded" ) { return result; }
   // a result for a previous id is never returned
-  return result.data.id === id ? { status: "loaded", data: result.data.seen } : { status: "loading" };
+  return result.status === "loaded" && result.data.id === id ? result.data.seen : { status: "loading" };
 };
 
 export { useSeenTaxa };

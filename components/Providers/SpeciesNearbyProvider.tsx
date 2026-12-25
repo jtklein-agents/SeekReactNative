@@ -1,9 +1,8 @@
 import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
 
-import type { ApiError, AsyncResult } from "../../types/asyncResult";
+import type { ApiError, AsyncResult, LocationError } from "../../types/asyncResult";
 import type { NearbyTaxon } from "../../types/domain";
-import { loadedOr } from "../../utility/asyncResult";
 import { useLocationName } from "../../utility/customHooks";
 
 // location: the user has to allow it or pick a place; androidAccuracy: location services are off
@@ -16,7 +15,7 @@ interface SpeciesNearbyState {
   taxa: AsyncResult<NearbyTaxon[], SpeciesNearbyFailure>;
 }
 interface SpeciesNearby extends SpeciesNearbyState {
-  location: string | null;
+  location: AsyncResult<string, LocationError>;
 }
 const SpeciesNearbyContext = React.createContext<
   {
@@ -33,7 +32,7 @@ const SpeciesNearbyProvider = ( { children }: PropsWithChildren ) => {
     taxa: { status: "loading" },
   } );
 
-  const location = loadedOr( useLocationName( speciesNearby.latitude, speciesNearby.longitude ), null );
+  const location = useLocationName( speciesNearby.latitude, speciesNearby.longitude );
 
   const value = {
     speciesNearby: {

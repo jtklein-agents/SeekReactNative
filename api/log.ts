@@ -39,7 +39,7 @@ const logToApi = async ( { level, message, context, errorType, backtrace }: Log 
     body: JSON.stringify( formData ),
   };
 
-  return settleApi( fetch( site, options ), "the API log" );
+  return settleApi( fetch( site, options ), "sending the log" );
 };
 
 export { logToApi };

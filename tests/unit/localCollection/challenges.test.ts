@@ -159,6 +159,15 @@ describe( "watchChallenges", () => {
     await startChallenge( 4 );
     expect( onChange ).toHaveBeenCalledTimes( 2 );
   } );
+
+  it( "says so when it can't open the local collection", async () => {
+    jest.spyOn( Realm, "open" ).mockImplementationOnce( () => Promise.reject( new Error( "Realm is corrupted" ) ) as never );
+    const onChange = jest.fn();
+
+    await new Promise<void>( ( resolve ) => { watchChallenges( onChange, resolve ); } );
+
+    expect( onChange ).not.toHaveBeenCalled();
+  } );
 } );
 
 describe( "recalculateChallenges", () => {

@@ -13,7 +13,7 @@ export interface TokenError {
 }
 
 // loginToken is null when logged out; the server then answers without an api_token, and data is undefined
-const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledResult<string, TokenError>> => {
+const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledResult<string | undefined, TokenError>> => {
   const headers = {
     "Content-Type": "application/json",
     "User-Agent": createUserAgent(),

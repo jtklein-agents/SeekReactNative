@@ -1,12 +1,13 @@
-import { addMonths, isEqual } from "date-fns";
 import { useCallback } from "react";
 
 import { earnedBadges } from "../../../localCollection/badges";
 import { challengesCompletedInYear, recalculateChallenges } from "../../../localCollection/challenges";
 import { observationsInYear } from "../../../localCollection/observations";
-import type { BadgePOJO, ObservationPOJO } from "../../../localCollection/types";
+import type { BadgePOJO, ChallengePOJO, ObservationPOJO } from "../../../localCollection/types";
 import type { AsyncResult, LocalCollectionError } from "../../../types/asyncResult";
 import { settleLocal } from "../../../utility/asyncResult";
+import type { PlaceholderBadge } from "../../../utility/badgeHelpers";
+import { addPlaceholderBadges } from "../../../utility/badgeHelpers";
 import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 
 // a species badge with the count of observations contributing to it this year
@@ -18,24 +19,7 @@ interface MonthlyCount {
   month: number;
 }
 
-// an empty placeholder shown to pad the badge grid
-interface ChallengePlaceholder {
-  name: string;
-  availableDate: Date;
-  index: number;
-}
-// a stored challenge or a placeholder; challenge-only fields are absent on placeholders
-interface YearChallengeBadge {
-  name: string;
-  availableDate: Date | null;
-  index?: number;
-  backgroundName?: string | null;
-  sponsorName?: string | null;
-  secondLogo?: string | null;
-  earnedIconName?: string | null;
-  badgeName?: string | null;
-  percentComplete?: number;
-}
+type YearChallengeBadge = ChallengePOJO | PlaceholderBadge;
 
 const useCountObservationsForYear = ( year: number ): AsyncResult<number, LocalCollectionError> => useAsyncResult(
   useCallback( ( ) => settleLocal(
@@ -134,49 +118,11 @@ const useFetchStats = ( year: number ): AsyncResult<YearStats, LocalCollectionEr
   useCallback( ( ) => settleLocal( fetchStats( year ), "year in review stats" ), [year] )
 );
 
-const createBadge = ( latestBadge: YearChallengeBadge, numOfMonths: number ): ChallengePlaceholder => ( {
-  name: "",
-  availableDate: addMonths( latestBadge.availableDate ?? new Date( ), numOfMonths ),
-  index: ( latestBadge.index ?? 0 ) + numOfMonths,
-} );
-
-const createPlaceholderBadges = ( badges: YearChallengeBadge[] ): YearChallengeBadge[] => {
-  const remainderOfBadges = badges.length % 5;
-
-  if ( remainderOfBadges === 0 || remainderOfBadges === 3 ) {
-    // no placeholders needed
-    return badges;
-  }
-
-  const badgePlaceholders = badges;
-  const latestBadge = badges[badges.length - 1];
-
-  let nextBadge = createBadge( latestBadge, 1 );
-
-  // next challenge after June 2021 will be released Aug 2021
-  if ( isEqual( new Date( 2021, 5, 1 ), new Date( latestBadge.availableDate ?? 0 ) ) ) {
-    nextBadge = createBadge( latestBadge, 2 );
-  }
-
-  const badgeAfterNext = createBadge( nextBadge, 1 );
-
-  if ( remainderOfBadges === 2 || remainderOfBadges === 4 ) {
-    badgePlaceholders.push( nextBadge );
-  }
-
-  if ( remainderOfBadges === 1 ) {
-    badgePlaceholders.push( nextBadge, badgeAfterNext );
-  }
-
-  return badgePlaceholders;
-};
-
 const fetchChallengesForYear = async ( year: number ) => {
-  recalculateChallenges( );
-  const badges: YearChallengeBadge[] = await challengesCompletedInYear( year );
-  // counted first, because the placeholders are added to the same list
-  const challengeCount = badges.length;
-  return { challengeBadges: createPlaceholderBadges( badges ), challengeCount };
+  // it sets the date each challenge was completed, which the next line reads
+  await recalculateChallenges( );
+  const badges = await challengesCompletedInYear( year );
+  return { challengeBadges: addPlaceholderBadges( badges ), challengeCount: badges.length };
 };
 
 const useFetchChallengesForYear = (

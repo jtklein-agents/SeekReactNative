@@ -29,8 +29,6 @@ const useSearchSpecies = ( speciesName: string | null ): AsyncResult<Suggestion[
           return;
         }
         const { results } = response.data;
-        // a name nothing matches yet keeps the last suggestions
-        if ( results.length === 0 ) { return; }
 
         const newSuggestions: Suggestion[] = results.map( ( s ) => {
           return {
@@ -46,7 +44,10 @@ const useSearchSpecies = ( speciesName: string | null ): AsyncResult<Suggestion[
           };
         } );
 
-        setSuggestions( { status: "loaded", data: newSuggestions } );
+        // a name nothing matches yet keeps the last suggestions
+        setSuggestions( ( previous ) => ( newSuggestions.length === 0 && previous.status === "loaded"
+          ? previous
+          : { status: "loaded", data: newSuggestions } ) );
       } );
     };
 

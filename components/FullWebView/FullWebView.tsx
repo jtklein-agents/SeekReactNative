@@ -33,7 +33,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
   const navBack = () => navigation.goBack();
   const { updateLogin } = useUser( );
 
-  const [token, setToken] = React.useState<AsyncResult<string, TokenError>>( { status: "loading" } );
+  const [token, setToken] = React.useState<AsyncResult<string | undefined, TokenError>>( { status: "loading" } );
 
   React.useEffect( ( ) => {
     let current = true;
@@ -58,7 +58,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
     };
   } = { uri };
 
-  if ( loggedIn && token.status === "loaded" ) {
+  if ( loggedIn && token.status === "loaded" && token.data ) {
     source = {
       ...source,
       headers: {

@@ -51,7 +51,8 @@ type AnnouncementsError = ApiError | TokenError;
 const fetchApiToken = async ( ): Promise<SettledResult<string, TokenError>> => {
   const token = await fetchJSONWebToken( await fetchAccessToken( ) );
   // the server gives no token to a user it doesn't know
-  return token.status === "loaded" && !token.data ? { status: "failed", error: { type: "login" } } : token;
+  if ( token.status === "failed" ) { return token; }
+  return token.data ? { status: "loaded", data: token.data } : { status: "failed", error: { type: "login" } };
 };
 
 const loadAnnouncements = async ( locale: string ): Promise<SettledResult<ApiAnnouncement[], AnnouncementsError>> => {

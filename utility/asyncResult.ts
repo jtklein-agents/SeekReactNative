@@ -15,7 +15,7 @@ const settle = async <Data, Failure>(
   try {
     return { status: "loaded", data: await request };
   } catch ( e ) {
-    console.log( e, `couldn't fetch ${what}` );
+    console.log( e, `failed: ${what}` );
     return { status: "failed", error: toFailure( e ) };
   }
 };
@@ -46,6 +46,7 @@ const keepLoaded = <Data, Failure>( next: SettledResult<Data, Failure> ) => (
 export {
   keepLoaded,
   loadedOr,
+  settle,
   settleApi,
   settleLocal,
   settleLocation,
