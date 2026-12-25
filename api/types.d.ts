@@ -41,6 +41,7 @@ export interface ApiPhoto {
 }
 
 export interface ApiConservationStatus {
+  id: number;
   // absent on the taxon itself, present on the taxon of its photos
   status_name?: string;
 }
