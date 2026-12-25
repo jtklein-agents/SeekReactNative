@@ -1,30 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { observationOfTaxon } from "../../localCollection/observations";
 import type { ObservationPOJO } from "../../localCollection/types";
+import type { AsyncResult, LocalCollectionError } from "../../types/asyncResult";
+import { settleLocal } from "../asyncResult";
+import { useAsyncResult } from "./useAsyncResult";
 
-const useSeenTaxa = ( id: number | undefined ) => {
-  // keyed by id, so a result for a previous id is never returned
-  const [result, setResult] = useState<{ id: number; seen: ObservationPOJO | null } | null>( null );
+// data is null for a taxon the user has not seen
+const useSeenTaxa = ( id: number | undefined ): AsyncResult<ObservationPOJO | null, LocalCollectionError> => {
+  const result = useAsyncResult( useCallback( ( ) => ( id === undefined
+    ? null
+    : settleLocal( observationOfTaxon( id ).then( ( seen ) => ( { id, seen } ) ), "seen taxon" )
+  ), [id] ) );
 
-  useEffect( () => {
-    if ( id === undefined ) {
-      return;
-    }
-    let isCurrent = true;
-
-    observationOfTaxon( id ).then( ( seen ) => {
-      if ( isCurrent ) {
-        setResult( { id, seen } );
-      }
-    } ).catch( ( e ) => console.log( "[DEBUG] Failed to open realm, error: ", e ) );
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [id] );
-
-  return result !== null && result.id === id ? result.seen : null;
+  if ( result.status !== "loaded" ) { return result; }
+  // a result for a previous id is never returned
+  return result.data.id === id ? { status: "loaded", data: result.data.seen } : { status: "loading" };
 };
 
 export { useSeenTaxa };

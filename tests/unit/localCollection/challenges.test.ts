@@ -146,7 +146,7 @@ describe( "watchChallenges", () => {
   it( "sends the challenges newest first, then again after each change, until unsubscribed", async () => {
     const onChange = jest.fn();
     let next = nextCall( onChange );
-    const unsubscribe = watchChallenges( onChange );
+    const unsubscribe = watchChallenges( onChange, jest.fn() );
 
     expect( ( await next ).map( ( c ) => c.index ) ).toEqual( [2, 1, 0] );
 

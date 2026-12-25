@@ -78,7 +78,7 @@ describe( "The upload card on Home", ( ) => {
     [{ type: "login" }, /^Login token failed\. Please log in/],
   ] as const )( "says why the server gave no token: %j", async ( error, message ) => {
     await queueObservation( );
-    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { error } );
+    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { status: "failed", error } );
     openHome( );
 
     expect( await screen.findByText( message ) ).toBeVisible( );
