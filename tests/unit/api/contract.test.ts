@@ -8,6 +8,7 @@ jest.mock( "inaturalistjs", ( ) => {
   return jest.requireActual<object>( "inaturalistjs" );
 } );
 
+import endangeredTaxon from "tests/fixtures/api/endangeredTaxon.json";
 import histogram from "tests/fixtures/api/histogram.json";
 import observations from "tests/fixtures/api/observations.json";
 import similarSpecies from "tests/fixtures/api/similarSpecies.json";
@@ -31,10 +32,12 @@ import * as byHand from "../../fixtures/api/byHand";
 import { record } from "../../helpers/recordApi";
 import { setToday } from "../../helpers/setToday";
 
-interface Answer { request: string; status: number; body?: unknown }
+// sent is what the request must carry, for an answer that depends on it
+interface Answer { request: string; status: number; body?: unknown; sent?: { authorization?: string; json?: object } }
 
 const isRecording = Boolean( process.env.RECORD_API );
 let requests: string[] = [];
+let sent: Answer["sent"];
 let mockAnswer: ( url: string, init?: RequestInit ) => Promise<Response>;
 
 // tests use the staging servers, like a debug build
@@ -46,11 +49,18 @@ beforeEach( ( ) => {
   requests = [];
 } );
 
+// undoes setToday
+afterEach( ( ) => { jest.useRealTimers( ); } );
+
 // expected is typed as what the call resolves with, so an answer that doesn't fit the type fails the type check
-const itAccepts = <T>( name: string, { request, status, body }: Answer, call: ( ) => Promise<T>, expected: NoInfer<T> ) => {
+const itAccepts = <T>( name: string, { request, status, body, sent: expectedSent = {} }: Answer, call: ( ) => Promise<T>, expected: NoInfer<T> ) => {
   it( `accepts ${name}`, async ( ) => {
     mockAnswer = ( url, init ) => {
       requests.push( describeRequest( url, init ) );
+      sent = {
+        authorization: new Headers( init?.headers ).get( "authorization" ) ?? undefined,
+        json: typeof init?.body === "string" ? JSON.parse( init.body ) as object : undefined,
+      };
       const text = typeof body === "string" ? body : JSON.stringify( body );
       return Promise.resolve( new Response( status === 204 ? null : text, { status } ) );
     };
@@ -58,6 +68,7 @@ const itAccepts = <T>( name: string, { request, status, body }: Answer, call: ( 
     const result = await call( );
 
     expect( requests ).toEqual( [request] );
+    expect( sent ).toMatchObject( expectedSent );
     if ( typeof expected === "object" && expected !== null ) {
       expect( result ).toMatchObject( expected );
     } else {
@@ -81,8 +92,15 @@ describe( "recorded answers", ( ) => {
   const place = { lat: 37.77, lng: -122.42 };
   // Asian lady beetle
   const taxonId = 48484;
+  const tiger = 41967;
 
   itAcceptsRecorded( "taxon", taxon, ( ) => fetchTaxon( taxonId, { locale: "en" } ), taxon.body );
+  itAcceptsRecorded(
+    "endangeredTaxon",
+    endangeredTaxon,
+    ( ) => fetchTaxon( tiger, { locale: "en" } ),
+    endangeredTaxon.body
+  );
   itAcceptsRecorded(
     "taxaAutocomplete",
     taxaAutocomplete,
@@ -128,6 +146,21 @@ describe( "recorded answers", ( ) => {
 } );
 
 if ( !isRecording ) {
+  // optional in the types, so the type check doesn't miss them
+  it( "finds the optional fields Seek shows in the recorded answers", ( ) => {
+    const named = { preferred_common_name: expect.any( String ) as string };
+    const flag = expect.any( Boolean ) as boolean;
+
+    expect( taxon.body.results[0].ancestors[0] ).toMatchObject( named );
+    expect( taxaAutocomplete.body.results[0] ).toMatchObject( named );
+    expect( similarSpecies.body.results[0].taxon ).toMatchObject( named );
+    expect( speciesCounts.body.results[0].taxon ).toMatchObject( named );
+    expect( observations.body.results[0].taxon )
+      .toMatchObject( { threatened: flag, native: flag, endemic: flag, introduced: flag } );
+    expect( endangeredTaxon.body.results[0].taxon_photos[0].taxon.conservation_status )
+      .toMatchObject( { status_name: "endangered" } );
+  } );
+
   describe( "answers written after the server's code", ( ) => {
     const token = { api_token: "not-a-real-token" };
 
@@ -152,14 +185,14 @@ if ( !isRecording ) {
       ( ) => fetchOAuthToken( "someone", "wrong" ),
       byHand.oauthTokenWrongPassword.body
     );
-    itAccepts( "a new user", byHand.createdUser, ( ) => createUser( {} ), byHand.createdUser.body );
+    itAccepts( "a new user", byHand.createdUser, ( ) => createUser( { login: "someone" } ), byHand.createdUser.body );
     itAccepts(
       "a new user who has to confirm their email",
       byHand.createdUserToConfirm,
-      ( ) => createUser( {} ),
+      ( ) => createUser( { login: "someone" } ),
       byHand.createdUserToConfirm.body
     );
-    itAccepts( "a refused user", byHand.refusedUser, ( ) => createUser( {} ), byHand.refusedUser.body );
+    itAccepts( "a refused user", byHand.refusedUser, ( ) => createUser( { login: "someone" } ), byHand.refusedUser.body );
     itAccepts( "a password reset", byHand.passwordReset, ( ) => requestPasswordReset( "someone@example.com" ), 200 );
     itAccepts( "parental consent", byHand.parentalConsent, ( ) => requestParentalConsent( "someone@example.com" ), 204 );
     itAccepts(

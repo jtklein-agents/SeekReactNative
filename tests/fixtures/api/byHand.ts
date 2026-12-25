@@ -6,8 +6,12 @@ const API = "https://api.inaturalist.org";
 
 const uuid = "00000000-0000-0000-0000-000000000001";
 
+// inaturalistjs sends the token as it is
+const sent = { authorization: "not-a-real-token" };
+
 const announcements = {
   request: `GET ${SITE}/announcements/active?placement=mobile&locale=en`,
+  sent,
   status: 200,
   body: [{
     id: 1,
@@ -22,24 +26,26 @@ const announcements = {
   }],
 };
 
-const dismissedAnnouncement = { request: `PUT ${SITE}/announcements/1/dismiss`, status: 204 };
+const dismissedAnnouncement = { request: `PUT ${SITE}/announcements/1/dismiss`, sent, status: 204 };
 
-const apiToken = { request: `GET ${SITE}/users/api_token`, status: 200, body: { api_token: "not-a-real-token" } };
+const apiToken = { request: `GET ${SITE}/users/api_token`, sent: { authorization: "Bearer not-a-real-token" }, status: 200, body: { api_token: "not-a-real-token" } };
 const apiTokenSignedOut = { request: `GET ${SITE}/users/api_token`, status: 401 };
 
 const oauthToken = {
   request: `POST ${SITE}/oauth/token`,
+  sent: { json: { grant_type: "password", username: "someone", password: "password" } },
   status: 200,
   body: { access_token: "not-a-real-token", token_type: "Bearer", scope: "login write", created_at: 1717243200 },
 };
 const oauthTokenWrongPassword = {
   request: `POST ${SITE}/oauth/token`,
   status: 400,
-  body: { error: "invalid_grant", error_description: "The provided authorization grant is invalid." },
+  body: { error: "invalid_grant", error_description: "Invalid email, username, or password." },
 };
 
 const createdUser = {
   request: `POST ${SITE}/users.json`,
+  sent: { json: { user: { login: "someone" } } },
   status: 200,
   body: { id: 1, login: "someone", name: null, observations_count: 0, identifications_count: 0 },
 };
@@ -55,22 +61,25 @@ const refusedUser = {
 };
 
 // redirects to the login page
-const passwordReset = { request: `POST ${SITE}/users/password`, status: 200, body: "<html></html>" };
-const parentalConsent = { request: `POST ${SITE}/users/parental_consent`, status: 204 };
+const passwordReset = { request: `POST ${SITE}/users/password`, sent: { json: { user: { email: "someone@example.com" } } }, status: 200, body: "<html></html>" };
+const parentalConsent = { request: `POST ${SITE}/users/parental_consent`, sent: { json: { email: "someone@example.com" } }, status: 204 };
 
 const createdObservation = {
   request: `POST ${SITE}/observations`,
+  sent: { ...sent, json: { observation: { uuid, taxon_id: 48484 } } },
   status: 200,
   body: [{ id: 1, uuid, taxon_id: 48484, user_login: "someone", iconic_taxon_name: "Insecta", project_observations: [] }],
 };
 const createdObservationPhoto = {
   request: `POST ${SITE}/observation_photos`,
+  sent,
   status: 200,
   body: { id: 1, uuid, observation_id: 1, photo_id: 1, photo: { id: 1 } },
 };
 
 const userMe = {
   request: `GET ${API}/v1/users/me`,
+  sent,
   status: 200,
   body: {
     total_results: 1,

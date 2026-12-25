@@ -25,6 +25,7 @@ const LoginScreen = ( ) => {
   const [errorMessage, setErrorMessage] = useState( "" );
 
   const retrieveOAuthToken = ( ) => {
+    setErrorMessage( "" );
     if ( !username || !password ) {
       setError( true );
     } else {

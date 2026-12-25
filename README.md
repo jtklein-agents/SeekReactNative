@@ -62,7 +62,7 @@ npm run test:changed
 npm run api:record
 ```
 
-Then run `npm run check`: the type-check fails when a type no longer matches an answer, the tests when the code can't handle one. Answers that need a login are written by hand in `byHand.ts`, so update those from the server's source.
+Then run `npm run check`: the type-check fails when a type no longer matches an answer, the tests when the code can't handle one. Answers that need a login or change something on the server are written by hand in `byHand.ts`, so update those from the server's source.
 
 ### Before pushing
 `npm run check` runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. CI runs the same command, with `config.example.ts` copied to `config.ts` and the common-names dictionaries mocked.

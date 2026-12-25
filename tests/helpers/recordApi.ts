@@ -20,7 +20,7 @@ const isRead = ( field: string ) => FIELDS.includes( field ) || /^\d+$/.test( fi
 
 // For JSON.parse: keeps two of each list, and nothing that leads to the user who made an observation or a photo
 const withoutUsers = ( _key: string, value: unknown ): unknown => {
-  if ( typeof value === "string" ) { return value.replace( /\/photos\/\d+\//, "/photos/1/" ); }
+  if ( typeof value === "string" ) { return value.replace( /\/photos\/\d+\//, "/photos/1/" ).replace( /(flickr\.com)\/\S+/, "$1/1.jpg" ); }
   if ( Array.isArray( value ) ) { return typeof value[0] === "object" ? value.slice( 0, 2 ) : value; }
   if ( typeof value !== "object" || value === null ) { return value; }
   return {

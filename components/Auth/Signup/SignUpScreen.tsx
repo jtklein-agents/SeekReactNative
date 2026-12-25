@@ -51,7 +51,7 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
         navigation.navigate( "LoginSuccess" );
       } ).catch( ( e ) => {
         console.log( e, "couldn't get /oauth/token" );
-        setError( null );
+        setError( i18n.t( "inat_login.authentication_failed" ) );
       } );
   };
 
