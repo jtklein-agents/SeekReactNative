@@ -40,6 +40,12 @@ const parseCoordinates = (
   return { status: "failed", error: { type: "coordinates" } };
 };
 
+// null for invalid coordinates and for no location
+const parsePlace = ( latitude: unknown, longitude: unknown, source: string ): Coordinates | null => {
+  const parsed = parseCoordinates( latitude, longitude, source );
+  return parsed.status === "loaded" && parsed.data.latitude !== null ? parsed.data : null;
+};
+
 // For a photo or the local collection, where 0, 0 stands for no location: some cameras write it without a GPS fix,
 // and Seek stored it until May 2020. Invalid coordinates count as no location too.
 const parseRecordedCoordinates = ( latitude: unknown, longitude: unknown, source: string ): MaybeCoordinates => {
@@ -57,6 +63,7 @@ const truncateCoordinates = ( { latitude, longitude }: Coordinates ): Coordinate
 export {
   noCoordinates,
   parseCoordinates,
+  parsePlace,
   parseRecordedCoordinates,
   truncateCoordinates,
 };

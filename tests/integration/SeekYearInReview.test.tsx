@@ -177,6 +177,10 @@ describe( "Year in Review", () => {
     await waitFor( () => expect(
       screen.UNSAFE_queryAllByType( Marker ).map( ( { props } ) => ( props as MapMarkerProps ).coordinate )
     ).toEqual( [{ latitude: 0, longitude: 32.25 }, { latitude: 0, longitude: 32.5 }] ) );
+
+    fireEvent.press( screen.getByText( "VIEW OBSERVATIONS MAP" ) );
+    fireEvent.press( await screen.findByTestId( "user-location-button" ) );
+    expect( screen.getByTestId( "observations-map" ) ).toHaveProp( "region", expect.objectContaining( { latitude: 0, longitude: 32.5 } ) );
   } );
 
   it( "leaves out the map, top species and challenges when there is nothing to show in them", async () => {

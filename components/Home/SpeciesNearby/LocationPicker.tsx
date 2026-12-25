@@ -14,7 +14,7 @@ import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locati
 import { baseTextStyles } from "../../../styles/textStyles";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { Coordinates } from "../../../utility/coordinates";
-import { parseCoordinates, truncateCoordinates } from "../../../utility/coordinates";
+import { parsePlace, truncateCoordinates } from "../../../utility/coordinates";
 import { createAlertUserLocationOnMaps, fetchCoordsByLocationName, fetchLocationName, fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import BackArrow from "../../UIComponents/Buttons/BackArrowModal";
@@ -109,11 +109,8 @@ const LocationPicker = ( {
   };
 
   const searchNearLocation = ( ) => {
-    const picked = parseCoordinates( region.latitude, region.longitude, "the map" );
-
-    if ( picked.status === "loaded" && picked.data.latitude !== null ) {
-      updateLatLng( truncateCoordinates( picked.data ) );
-    }
+    const picked = parsePlace( region.latitude, region.longitude, "the map" );
+    if ( picked ) { updateLatLng( truncateCoordinates( picked ) ); }
     closeLocationPicker( );
   };
 

@@ -46,6 +46,13 @@ describe( "saveUpload", () => {
     expect( saved ).not.toBeInstanceOf( Realm.Object );
     expect( ( await pendingUploads() ).map( ( u ) => u.uuid ) ).toEqual( [saved.uuid] );
   } );
+
+  it( "reads an upload stored with invalid coordinates as one without a location", async () => {
+    await saveUpload( observation, "file:///photo.jpg" );
+    realm.write( () => realm.objects( "UploadObservationRealm" ).update( "latitude", 91 ) );
+
+    expect( ( await pendingUploads() )[0] ).toMatchObject( { latitude: null, longitude: null } );
+  } );
 } );
 
 describe( "saveObservationId", () => {

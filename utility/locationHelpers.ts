@@ -7,7 +7,7 @@ import Geolocation from "react-native-geolocation-service";
 import i18n from "../i18n";
 import { onlyCheckLocationPermissions } from "./androidHelpers.android";
 import type { Coordinates } from "./coordinates";
-import { parseCoordinates, truncateCoordinates } from "./coordinates";
+import { parsePlace, truncateCoordinates } from "./coordinates";
 
 export type Coords = Coordinates & { accuracy: number };
 
@@ -30,15 +30,10 @@ const checkLocationPermissionGranted = async( ): Promise<boolean> => {
 // how react-native-geolocation-service says that there is no position, also used for an invalid one
 const POSITION_UNAVAILABLE = 2;
 
-const placeFrom = ( coords: { latitude: number; longitude: number } ): Coordinates | null => {
-  const parsed = parseCoordinates( coords.latitude, coords.longitude, "the device" );
-  return parsed.status === "loaded" && parsed.data.latitude !== null ? parsed.data : null;
-};
-
 const fetchUserLocation = ( enableHighAccuracy: boolean = false ): Promise<Coords> => (
   new Promise( ( resolve, reject ) => {
     Geolocation.getCurrentPosition( ( { coords } ) => {
-      const place = placeFrom( coords );
+      const place = parsePlace( coords.latitude, coords.longitude, "the device" );
       if ( place ) { resolve( { ...place, accuracy: coords.accuracy } ); } else { reject( POSITION_UNAVAILABLE ); }
     }, ( { code } ) => {
       reject( code );
@@ -59,7 +54,7 @@ const fetchTruncatedUserLocation = ( ): Promise<Coordinates> => (
   new Promise( ( resolve, reject ) => {
     requestiOSPermissions();
     Geolocation.getCurrentPosition( ( { coords } ) => {
-      const place = placeFrom( coords );
+      const place = parsePlace( coords.latitude, coords.longitude, "the device" );
       if ( place ) { resolve( truncateCoordinates( place ) ); } else { reject( POSITION_UNAVAILABLE ); }
     }, ( { code } ) => {
       reject( code );
@@ -117,11 +112,9 @@ const fetchCoordsByLocationName = async ( location: string ): Promise<( Coordina
 
     const placeName = setPlaceName( results );
     const { lat, lng } = results[0].position;
-    const parsed = parseCoordinates( lat, lng, "the geocoder" );
+    const place = parsePlace( lat, lng, "the geocoder" );
 
-    return placeName && parsed.status === "loaded" && parsed.data.latitude !== null
-      ? { ...parsed.data, placeName }
-      : null;
+    return placeName && place ? { ...place, placeName } : null;
   } catch ( e ) {
     console.log( e, "couldn't fetch coords by location name" );
     return null;

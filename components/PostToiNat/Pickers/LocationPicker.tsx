@@ -14,7 +14,7 @@ import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locati
 import { baseTextStyles } from "../../../styles/textStyles";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { Coordinates, Latitude, Longitude } from "../../../utility/coordinates";
-import { parseCoordinates } from "../../../utility/coordinates";
+import { parsePlace } from "../../../utility/coordinates";
 import type { Coords } from "../../../utility/locationHelpers";
 import {
   fetchCoordsByLocationName,
@@ -132,10 +132,8 @@ const LocationPicker = ( {
   }
 
   const handleLocationChange = ( ) => {
-    const picked = parseCoordinates( region.latitude, region.longitude, "the map" );
-    if ( picked.status === "loaded" && picked.data.latitude !== null ) {
-      updateLocation( picked.data, accuracy );
-    }
+    const picked = parsePlace( region.latitude, region.longitude, "the map" );
+    if ( picked ) { updateLocation( picked, accuracy ); }
     closeLocationPicker( );
   };
 
