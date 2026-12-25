@@ -23,8 +23,8 @@ interface Props {
 }
 
 const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
-  const [requested, setRequested] = useState( false );
-  const [taxa, setTaxa] = useState<AsyncResult<NearbyTaxon[], ApiError>>( { status: "loading" } );
+  // null until the user asks for them
+  const [taxa, setTaxa] = useState<AsyncResult<NearbyTaxon[], ApiError> | null>( null );
   const missions = useFetchMissions( challenge );
   const { latitude, longitude } = useFetchTruncatedUserCoords( );
   const internet = useInternetStatus( );
@@ -37,7 +37,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
   const taxonId = unobservedTaxaIds.join( "," );
 
   useEffect( ( ) => {
-    if ( !requested || !internet || latitude === null || !hasUnobservedTaxa ) { return; }
+    if ( taxa?.status !== "loading" || !internet || latitude === null || !hasUnobservedTaxa ) { return; }
 
     let isCurrent = true;
     const fetchSpecies = async ( ): Promise<AsyncResult<NearbyTaxon[], ApiError>> => {
@@ -59,32 +59,34 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
     return ( ) => {
       isCurrent = false;
     };
-  }, [requested, internet, latitude, longitude, hasUnobservedTaxa, taxonId] );
+  }, [taxa?.status, internet, latitude, longitude, hasUnobservedTaxa, taxonId] );
 
   if ( percentComplete === 100 ) {
     return null;
   }
 
   const renderSpeciesNearby = ( ) => {
-    if ( !requested ) {
+    if ( !taxa ) {
       return (
         <>
           <View style={viewStyles.marginMedium} />
-          <TapToLoad handlePress={( ) => setRequested( true )} backgroundColor="white" />
+          <TapToLoad handlePress={( ) => setTaxa( { status: "loading" } )} backgroundColor="white" />
         </>
       );
     }
     switch ( taxa.status ) {
       case "loading":
+        // it starts once there is a connection and a location
+        if ( !internet ) { return <SpeciesNearbyChallengeError error="offline" />; }
         if ( latitude === null ) { return <SpeciesNearbyChallengeError error="location" />; }
-        if ( !internet ) { return <SpeciesNearbyChallengeError error="internet" />; }
         return (
           <View style={viewStyles.loadingWheelContainer}>
             <LoadingWheel color={colors.seekForestGreen} />
           </View>
         );
       case "failed":
-        return <SpeciesNearbyChallengeError error="internet" />;
+        // there is no text for the other errors
+        return <SpeciesNearbyChallengeError error="offline" />;
       case "loaded":
         return taxa.data.length > 0
           ? <SpeciesNearbyList taxa={taxa.data} />

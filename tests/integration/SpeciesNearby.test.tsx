@@ -1,4 +1,8 @@
+import { read } from "@lodev09/react-native-exify";
+import { ActivityIndicator } from "react-native";
 import Geolocation from "react-native-geolocation-service";
+import * as ImagePicker from "react-native-image-picker";
+import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 
 import * as taxaApi from "../../api/taxa";
 import icons from "../../assets/icons";
@@ -16,6 +20,30 @@ const makeNearbyTaxon = ( id: number, name: string ): NearbyTaxon => ( {
   taxonPhotos: [],
   taxon_photos: [],
 } );
+
+type Answer = Awaited<ReturnType<typeof taxaApi.fetchSpeciesNearby>>;
+
+// the server takes its time: the first request waits until the test answers it
+const answerFirstRequestLater = () => {
+  let answer: ( taxa: Answer ) => void = () => {};
+  const fetchSpeciesNearby = jest.spyOn( taxaApi, "fetchSpeciesNearby" )
+    .mockReturnValueOnce( new Promise( ( resolve ) => { answer = resolve; } ) );
+  return { fetchSpeciesNearby, answer: ( taxa: Answer ) => answer( taxa ) };
+};
+
+// one time each, because this mock keeps what a test gives it
+const denyLocation = ( times: number ) => {
+  const getCurrentPosition = jest.spyOn( Geolocation, "getCurrentPosition" );
+  for ( let i = 0; i < times; i += 1 ) {
+    getCurrentPosition.mockImplementationOnce( ( _success, fail ) => fail?.( { code: 1, message: "denied" } ) );
+  }
+  return getCurrentPosition;
+};
+
+const loadingWheels = () => screen.UNSAFE_queryAllByType( ActivityIndicator );
+
+const vultureNearby = () => ( { status: "loaded", data: [makeNearbyTaxon( 5305, "Cathartes aura" )] } as const satisfies Answer );
+const vulture = () => screen.findByRole( "button", { name: "Cathartes aura" } );
 
 describe( "Species nearby", () => {
   it( "shows each species near the user with its photo, by common name when it has one", async () => {
@@ -40,15 +68,15 @@ describe( "Species nearby", () => {
   } );
 
   it( "shows a loading wheel until the server answers, and a hint when there are no species", async () => {
-    let answer: ( taxa: Awaited<ReturnType<typeof taxaApi.fetchSpeciesNearby>> ) => void = () => {};
-    jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockReturnValue( new Promise( ( resolve ) => { answer = resolve; } ) );
+    const { fetchSpeciesNearby, answer } = answerFirstRequestLater();
     renderApp( "Drawer", { screen: "Home" } );
 
-    await waitFor( () => expect( taxaApi.fetchSpeciesNearby ).toHaveBeenCalled() );
-    expect( screen.queryByTestId( "species-nearby-list" ) ).not.toBeOnTheScreen();
+    await waitFor( () => expect( fetchSpeciesNearby ).toHaveBeenCalled() );
+    expect( loadingWheels() ).toHaveLength( 1 );
 
     answer( { status: "loaded", data: [] } );
     expect( await screen.findByText( /there haven’t been many species observed nearby/ ) ).toBeVisible();
+    expect( loadingWheels() ).toHaveLength( 0 );
   } );
 
   it( "says when the server is down", async () => {
@@ -62,35 +90,66 @@ describe( "Species nearby", () => {
   it( "loads the species on tap once the user is back online", async () => {
     jest.spyOn( taxaApi, "fetchSpeciesNearby" )
       .mockResolvedValueOnce( { status: "failed", error: { type: "offline" } } )
-      .mockResolvedValue( { status: "loaded", data: [makeNearbyTaxon( 5305, "Cathartes aura" )] } );
+      .mockResolvedValue( vultureNearby() );
     renderApp( "Drawer", { screen: "Home" } );
 
     fireEvent.press( await screen.findByText( /We need the Internet to generate nearby species/ ) );
 
-    expect( await screen.findByRole( "button", { name: "Cathartes aura" } ) ).toBeVisible();
+    expect( await vulture() ).toBeVisible();
   } );
 
   it( "asks for the location when the device does not give it", async () => {
-    jest.spyOn( Geolocation, "getCurrentPosition" ).mockImplementationOnce( ( _success, fail ) => {
-      fail?.( { code: 1, message: "denied" } );
-    } );
+    denyLocation( 2 );
     renderApp( "Drawer", { screen: "Home" } );
 
     expect( await screen.findByText( /Species nearby requires your location/ ) ).toBeVisible();
     expect( screen.getByText( "CHOOSE LOCATION ON MAP" ) ).toBeVisible();
   } );
 
-  it( "shows the species of the taxon picked last, also when an earlier answer comes later", async () => {
-    let answerAll: ( taxa: Awaited<ReturnType<typeof taxaApi.fetchSpeciesNearby>> ) => void = () => {};
-    jest.spyOn( taxaApi, "fetchSpeciesNearby" )
-      .mockReturnValueOnce( new Promise( ( resolve ) => { answerAll = resolve; } ) )
-      .mockResolvedValue( { status: "loaded", data: [makeNearbyTaxon( 5305, "Cathartes aura" )] } );
+  it( "asks the device for its location a second time by itself", async () => {
+    jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockResolvedValue( vultureNearby() );
+    denyLocation( 1 );
     renderApp( "Drawer", { screen: "Home" } );
-    await waitFor( () => expect( taxaApi.fetchSpeciesNearby ).toHaveBeenCalledTimes( 1 ) );
+
+    expect( await vulture() ).toBeVisible();
+  } );
+
+  it( "asks for the location again when the user picks a taxon without one", async () => {
+    jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockResolvedValue( vultureNearby() );
+    denyLocation( 2 );
+    renderApp( "Drawer", { screen: "Home" } );
+    // opens the picker before the location fails
+    fireEvent.press( screen.getByText( "ALL SPECIES" ) );
+    const picker = screen.getByTestId( "ios_picker" );
+    await screen.findByText( /Species nearby requires your location/ );
+
+    fireEvent( picker, "valueChange", "birds", 7 );
+
+    expect( await vulture() ).toBeVisible();
+  } );
+
+  it( "tries again when the user comes back to Home after a failure", async () => {
+    jest.spyOn( taxaApi, "fetchSpeciesNearby" )
+      .mockResolvedValueOnce( { status: "failed", error: { type: "downtime" } } )
+      .mockResolvedValue( vultureNearby() );
+    renderApp( "Drawer", { screen: "Home" } );
+    await screen.findByText( /server is undergoing maintenance/ );
+
+    fireEvent.press( screen.getByTestId( "openCameraButton" ) );
+    fireEvent.press( await screen.findByLabelText( "Go back to previous screen" ) );
+
+    expect( await vulture() ).toBeVisible();
+  } );
+
+  it( "shows the species of the taxon picked last, also when an earlier answer comes later", async () => {
+    const { fetchSpeciesNearby, answer: answerAll } = answerFirstRequestLater();
+    fetchSpeciesNearby.mockResolvedValue( vultureNearby() );
+    renderApp( "Drawer", { screen: "Home" } );
+    await waitFor( () => expect( fetchSpeciesNearby ).toHaveBeenCalledTimes( 1 ) );
 
     fireEvent.press( screen.getByText( "ALL SPECIES" ) );
     fireEvent( screen.getByTestId( "ios_picker" ), "valueChange", "birds", 7 );
-    expect( await screen.findByRole( "button", { name: "Cathartes aura" } ) ).toBeVisible();
+    expect( await vulture() ).toBeVisible();
     await act( async () => {
       answerAll( { status: "loaded", data: [makeNearbyTaxon( 47851, "Quercus" )] } );
       await Promise.resolve();
@@ -110,10 +169,10 @@ describe( "Species nearby", () => {
 
     it( "shows the species the user can still find", async () => {
       jest.spyOn( taxaApi, "fetchSpeciesNearby" )
-        .mockResolvedValue( { status: "loaded", data: [makeNearbyTaxon( 5305, "Cathartes aura" )] } );
+        .mockResolvedValue( vultureNearby() );
       await openChallenge();
 
-      expect( await screen.findByRole( "button", { name: "Cathartes aura" } ) ).toBeVisible();
+      expect( await vulture() ).toBeVisible();
     } );
 
     it( "says when there are none", async () => {
@@ -127,6 +186,36 @@ describe( "Species nearby", () => {
       await openChallenge();
 
       expect( await screen.findByText( "We need the Internet to generate nearby species." ) ).toBeVisible();
+    } );
+  } );
+
+  describe( "after a match with a common ancestor", () => {
+    const openMatch = async () => {
+      jest.spyOn( ImagePicker, "launchImageLibrary" )
+        .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg", timestamp: "2024-06-01T12:00:00Z" }] } );
+      jest.mocked( read ).mockResolvedValue( { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } );
+      jest.mocked( getPredictionsForImage ).mockResolvedValue( {
+        predictions: [{ name: "Quercus", taxon_id: 47851, rank_level: 20, combined_score: 90, ancestor_ids: [47126, 47851] }],
+      } as never );
+      renderApp( "Camera" );
+      fireEvent.press( await screen.findByLabelText( "Open photo gallery" ) );
+      return screen.findByText( "Tap to load species nearby" );
+    };
+
+    it( "shows the species in that taxon", async () => {
+      const fetchSpeciesNearby = jest.spyOn( taxaApi, "fetchSpeciesNearby" )
+        .mockResolvedValue( { status: "loaded", data: [makeNearbyTaxon( 54779, "Quercus alba" )] } );
+      fireEvent.press( await openMatch() );
+
+      expect( await screen.findByRole( "button", { name: "Quercus alba" } ) ).toBeVisible();
+      expect( fetchSpeciesNearby ).toHaveBeenCalledWith( { lat: 37.5, lng: -122.5, taxon_id: 47851 } );
+    } );
+
+    it( "says there are none when they could not be loaded", async () => {
+      jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockResolvedValue( { status: "failed", error: { type: "offline" } } );
+      fireEvent.press( await openMatch() );
+
+      expect( await screen.findByText( "Looks like there haven’t been many species observed nearby in this taxon! Try taking another photo or posting it to iNaturalist." ) ).toBeVisible();
     } );
   } );
 } );

@@ -47,10 +47,12 @@ const SpeciesNearby = ( ) => {
   const closeLocationPicker = ( ) => setShowModal( false );
 
   const checkLocation = useCallback( ( ) => {
-    const fail = ( type: SpeciesNearbyFailure["type"] ) => setSpeciesNearby( current => ( {
-      ...current,
-      taxa: { status: "failed", error: { type } },
-    } ) );
+    const fail = ( type: SpeciesNearbyFailure["type"] ) => setSpeciesNearby( current => (
+      // the user may have picked a place on the map in the meantime
+      current.latitude === null
+        ? { ...current, taxa: { status: "failed", error: { type } } }
+        : current
+    ) );
 
     if ( Platform.OS === "android" && granted === false ) {
       fail( "location" );
@@ -61,11 +63,21 @@ const SpeciesNearby = ( ) => {
       .catch( ( code: PositionError ) => fail( code === 5 ? "androidAccuracy" : "location" ) );
   }, [granted, setSpeciesNearby, updateLatLng] );
 
+  // the provider outlives this screen; try again when the user comes back to it without species
+  useEffect( ( ) => {
+    setSpeciesNearby( current => (
+      current.taxa.status === "loaded" && current.taxa.data.length > 0
+        ? current
+        : { ...current, taxa: { status: "loading" } }
+    ) );
+  }, [setSpeciesNearby] );
+
+  // also runs when the status changes: a first failure gets one more try, and so does every new attempt to load
   useEffect( ( ) => {
     if ( latitude === null ) {
       checkLocation( );
     }
-  }, [checkLocation, latitude] );
+  }, [checkLocation, latitude, taxa.status] );
 
   useEffect( ( ) => {
     if ( taxa.status !== "loading" || latitude === null || longitude === null ) { return; }

@@ -7,7 +7,7 @@ import { baseTextStyles } from "../../../styles/textStyles";
 import StyledText from "../../UIComponents/StyledText";
 
 interface Props {
-  error: "location" | "internet" | "emptyList";
+  error: "location" | "offline" | "emptyList";
 }
 
 const SpeciesNearbyChallengeError = ( { error }: Props ) => {
