@@ -26,6 +26,8 @@ const FlagModal = ( {
   commonName,
 }: Props ) => {
   const { observation } = useObservation();
+  // the buttons do nothing while the observation is being deleted
+  const [isDeleting, setIsDeleting] = React.useState( false );
   if ( !observation ) {
     return null;
   }
@@ -34,16 +36,23 @@ const FlagModal = ( {
   const showScientificName = !commonName || scientificNames;
 
   const handlePress = async () => {
+    if ( isDeleting ) { return; }
     if ( !isSeen && taxaId !== undefined ) {
+      setIsDeleting( true );
       await deleteObservation( taxaId );
+      setIsDeleting( false );
     }
     closeModal( true );
+  };
+
+  const keepObservation = () => {
+    if ( !isDeleting ) { closeModal( false ); }
   };
 
   return (
     <ModalWithGradient
       color="gray"
-      closeModal={() => closeModal( false )}
+      closeModal={keepObservation}
       userImage={image.uri}
       originalImage={( taxon && taxon.speciesSeenImage ) ? taxon.speciesSeenImage : null}
     >
@@ -61,7 +70,7 @@ const FlagModal = ( {
       />
       <View style={viewStyles.marginSmall} />
       <Button
-        handlePress={() => closeModal( false )}
+        handlePress={keepObservation}
         text="results.no"
         color={colors.grayGradientLight}
       />

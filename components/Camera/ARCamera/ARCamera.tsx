@@ -290,7 +290,7 @@ const ARCamera = ( ) => {
     const checkPermissions = async ( ) => {
       const result = await checkSavePermissions( );
       logger.debug( `checkSavePermission resolved with: ${result}` );
-      await savePhoto( photo );
+      void savePhoto( photo );
     };
     // on Android, this permission check will pop up every time; on iOS it only pops up first time a user opens camera
     void checkPermissions( );

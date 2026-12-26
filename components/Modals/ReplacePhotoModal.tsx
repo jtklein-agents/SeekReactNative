@@ -32,6 +32,8 @@ const ReplacePhotoModal = ( {
   commonName,
 }: Props ) => {
   const { observation } = useObservation();
+  // the buttons do nothing while the photo is being replaced
+  const [isReplacing, setIsReplacing] = React.useState( false );
   const seenTaxa = loadedOr( useSeenTaxa( taxon?.taxaId ), null );
   const currentUserPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
@@ -49,14 +51,21 @@ const ReplacePhotoModal = ( {
     : seenDate;
 
   const setNewPhoto = async ( ) => {
+    if ( isReplacing ) { return; }
+    setIsReplacing( true );
     await replacePhoto( taxaId, image );
+    setIsReplacing( false );
     closeModal( );
+  };
+
+  const keepOldPhoto = ( ) => {
+    if ( !isReplacing ) { closeModal( ); }
   };
 
   return (
     <ModalWithGradient
       color="green"
-      closeModal={closeModal}
+      closeModal={keepOldPhoto}
       userImage={image.uri}
       originalImage={currentUserPhoto ? currentUserPhoto.uri : null}
       displayDate={displayDate}
@@ -74,7 +83,7 @@ const ReplacePhotoModal = ( {
       />
       <View style={viewStyles.marginSmall} />
       <Button
-        handlePress={closeModal}
+        handlePress={keepOldPhoto}
         text="replace_photo.old"
         color={colors.grayGradientLight}
       />
