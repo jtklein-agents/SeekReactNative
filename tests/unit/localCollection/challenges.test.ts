@@ -252,6 +252,7 @@ describe( "recalculateChallenges", () => {
   } );
 
   it( "sends one notification when the challenge reaches 75%, and remembers the challenge as in progress", async () => {
+    await setChallengeProgress( "none" );
     // the mission takes any 10 species, of which the challenge needs only 4 here
     realm.write( () => Object.assign( byIndex( 0 ), { percentComplete: 0, totalSpecies: 4 } ) );
     const almostFinished = ["notifications.almost_finished", 0];
