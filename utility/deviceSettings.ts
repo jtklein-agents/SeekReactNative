@@ -1,5 +1,6 @@
 // The only module that reads or writes device key-value storage. Every key lives here;
 // keys and value formats must not change, or settings stored by earlier versions stop loading.
+// Device storage runs its calls in order, so a read also sees a write marked void before it.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStorageAdapter } from "@rozenite/storage-plugin";
 
@@ -21,8 +22,6 @@ const KEYS = {
   seasonality: "seasonality",
   speciesNearbyLocation: "speciesNearbyLocation",
 } as const;
-
-// Device storage runs its calls in order, so a read sees every write before it, also one marked void
 
 // Lets the dev tools storage plugin inspect device storage
 const devToolsStorageAdapter = createAsyncStorageAdapter( { storage: AsyncStorage } );

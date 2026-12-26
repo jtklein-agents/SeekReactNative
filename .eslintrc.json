@@ -185,8 +185,8 @@
       }
     },
     {
-      // The device settings module owns device storage; its test seeds legacy values, and the Jest setup mocks it and clears it between integration tests
-      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts", "tests/integration.post-setup.ts"],
+      // The device settings module owns device storage; its test seeds legacy values, and the Jest setup mocks it and clears it between integration tests; a test helper makes it fail
+      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts", "tests/integration.post-setup.ts", "tests/helpers/deviceStorage.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }

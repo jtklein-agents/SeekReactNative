@@ -7,20 +7,12 @@ import { colors } from "../../../styles/global";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 
 const OpenINatButton = ( ) => {
-  const openUrl = async ( url: string ) => {
-    await Linking.openURL( url );
-  };
-
   const openiOS = async ( ) => {
     const iOSUrlScheme = "org.inaturalist.inaturalist" + "://";
     const appStore = "https://apps.apple.com/app/inaturalist/id421397028";
 
-    try {
-      const canOpen = await Linking.canOpenURL( iOSUrlScheme );
-      void openUrl( canOpen ? iOSUrlScheme : appStore );
-    } catch ( _e ) {
-      await openUrl( appStore );
-    }
+    const canOpen = await Linking.canOpenURL( iOSUrlScheme ).catch( ( ) => false );
+    await Linking.openURL( canOpen ? iOSUrlScheme : appStore );
   };
 
   const openAndroid = async ( ) => {
@@ -31,12 +23,12 @@ const OpenINatButton = ( ) => {
       const canOpen = await AppInstalledChecker.isAppInstalledAndroid( androidPackageId );
       if ( canOpen ) {
         await SendIntentAndroid.openApp( androidPackageId, { } );
-      } else {
-        void openUrl( playStore );
+        return;
       }
     } catch ( _e ) {
-      await openUrl( playStore );
+      // open the store instead
     }
+    await Linking.openURL( playStore );
   };
 
   const openAppOrDownloadPage = async ( ) => {

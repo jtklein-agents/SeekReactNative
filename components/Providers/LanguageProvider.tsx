@@ -7,7 +7,7 @@ import { handleLocalizationChange, loadUserLanguagePreference } from "../../util
 
 const LanguageContext = React.createContext<
   {
-    toggleLanguagePreference: () => void;
+    toggleLanguagePreference: () => Promise<void>;
     preferredLanguage: string | null;
   } | undefined
 >( undefined );
