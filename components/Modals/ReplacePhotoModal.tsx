@@ -48,8 +48,8 @@ const ReplacePhotoModal = ( {
     ? formatShortMonthDayYear( defaultPhoto.lastUpdated )
     : seenDate;
 
-  const setNewPhoto = ( ) => {
-    replacePhoto( taxaId, image );
+  const setNewPhoto = async ( ) => {
+    await replacePhoto( taxaId, image );
     closeModal( );
   };
 

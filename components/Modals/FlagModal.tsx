@@ -33,9 +33,9 @@ const FlagModal = ( {
   const { scientificName, taxaId, isSeen } = taxon || {};
   const showScientificName = !commonName || scientificNames;
 
-  const handlePress = () => {
+  const handlePress = async () => {
     if ( !isSeen && taxaId !== undefined ) {
-      deleteObservation( taxaId );
+      await deleteObservation( taxaId );
     }
     closeModal( true );
   };

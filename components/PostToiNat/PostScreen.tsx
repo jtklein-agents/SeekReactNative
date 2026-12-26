@@ -185,7 +185,8 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
       return;
     }
     dispatch( { type: "BUTTON_DISABLED" } );
-    saveObservationToRealm( editedObservation, image.uri );
+    // resolves after the upload, which goes on in the background
+    void saveObservationToRealm( editedObservation, image.uri );
     savePostingSuccess( true );
     navigation.navigate( "PostStatus" );
   };

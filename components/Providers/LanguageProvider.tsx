@@ -36,7 +36,7 @@ const LanguageProvider = ( { children }: React.PropsWithChildren ) => {
   }, [preferredLanguage] );
 
   React.useEffect( ( ) => {
-    getLanguagePreference( );
+    void getLanguagePreference( );
     const listener = AppState.addEventListener( "change", handleAppStateChange );
 
 		return () => listener.remove();

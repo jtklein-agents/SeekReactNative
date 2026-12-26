@@ -17,9 +17,9 @@ const OpenINatButton = ( ) => {
 
     try {
       const canOpen = await Linking.canOpenURL( iOSUrlScheme );
-      openUrl( canOpen ? iOSUrlScheme : appStore );
+      void openUrl( canOpen ? iOSUrlScheme : appStore );
     } catch ( _e ) {
-      openUrl( appStore );
+      await openUrl( appStore );
     }
   };
 
@@ -32,18 +32,18 @@ const OpenINatButton = ( ) => {
       if ( canOpen ) {
         await SendIntentAndroid.openApp( androidPackageId, { } );
       } else {
-        openUrl( playStore );
+        void openUrl( playStore );
       }
     } catch ( _e ) {
-      openUrl( playStore );
+      await openUrl( playStore );
     }
   };
 
   const openAppOrDownloadPage = async ( ) => {
     if ( Platform.OS === "android" ) {
-      openAndroid( );
+      await openAndroid( );
     } else {
-      openiOS( );
+      await openiOS( );
     }
   };
 

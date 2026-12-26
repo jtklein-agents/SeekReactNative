@@ -172,13 +172,16 @@
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/await-thenable": 2,
+        // a deliberate fire-and-forget says so with void
+        "@typescript-eslint/no-floating-promises": 2,
         "@typescript-eslint/switch-exhaustiveness-check": [
           2,
           {
             "considerDefaultExhaustiveForUnions": false,
             "requireDefaultForNonUnion": false
           }
-        ]
+        ],
+        "no-void": [2, { "allowAsStatement": true }]
       }
     },
     {
@@ -255,9 +258,6 @@
     {
       "files": ["localCollection/**/*.ts"],
       "rules": {
-        // an operation resolves once its write is done; a deliberate fire-and-forget says so with void
-        "@typescript-eslint/no-floating-promises": 2,
-        "no-void": [2, { "allowAsStatement": true }],
         // repeats the base selector, which an override replaces; keep in step
         "no-restricted-syntax": [
           2,

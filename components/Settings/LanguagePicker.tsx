@@ -51,8 +51,7 @@ const LanguagePicker = () => {
         onPress: ( ) => {
           // this changes translations on Settings screen in real-time
           i18n.locale = value;
-          toggleLanguage( value );
-          toggleLanguagePreference();
+          void toggleLanguage( value ).then( toggleLanguagePreference );
         },
       },
     ] );
@@ -75,8 +74,7 @@ const LanguagePicker = () => {
     if ( value === "device" ) {
       // this changes translations on Settings screen in real-time
       i18n.locale = value;
-      toggleLanguage( value );
-      toggleLanguagePreference();
+      void toggleLanguage( value ).then( toggleLanguagePreference );
       return;
     }
     if ( Platform.OS === "ios" ) {

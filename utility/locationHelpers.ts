@@ -52,7 +52,8 @@ const fetchUserLocation = ( enableHighAccuracy: boolean = false ): Promise<Coord
 
 const fetchTruncatedUserLocation = ( ): Promise<Coordinates> => (
   new Promise( ( resolve, reject ) => {
-    requestiOSPermissions();
+    // not awaited, because this sometimes never settled
+    void requestiOSPermissions();
     Geolocation.getCurrentPosition( ( { coords } ) => {
       const place = parsePlace( coords.latitude, coords.longitude, "the device" );
       if ( place ) { resolve( truncateCoordinates( place ) ); } else { reject( POSITION_UNAVAILABLE ); }

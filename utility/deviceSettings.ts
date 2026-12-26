@@ -22,6 +22,8 @@ const KEYS = {
   speciesNearbyLocation: "speciesNearbyLocation",
 } as const;
 
+// Device storage runs its calls in order, so a read sees every write before it, also one marked void
+
 // Lets the dev tools storage plugin inspect device storage
 const devToolsStorageAdapter = createAsyncStorageAdapter( { storage: AsyncStorage } );
 
@@ -40,9 +42,7 @@ const getScientificNames = ( ): Promise<boolean> => getLegacyBoolean( KEYS.scien
 const getAutoCapture = ( ): Promise<boolean> => getLegacyBoolean( KEYS.autoCapture );
 const getSeasonality = ( ): Promise<boolean> => getLegacyBoolean( KEYS.seasonality );
 
-const toggleLanguage = ( language: string ) => {
-  AsyncStorage.setItem( KEYS.language, language );
-};
+const toggleLanguage = ( language: string ): Promise<void> => AsyncStorage.setItem( KEYS.language, language );
 
 const getLanguage = async ( ): Promise<string | null> => {
   try {
@@ -63,7 +63,7 @@ const clearSpeciesNearbyLocation = async ( ): Promise<boolean> => {
 };
 
 const setAppLaunched = ( ) => {
-  AsyncStorage.setItem( KEYS.hasLaunched, "true" );
+  void AsyncStorage.setItem( KEYS.hasLaunched, "true" );
 };
 
 const checkIfFirstLaunch = async ( ): Promise<boolean> => {
@@ -80,7 +80,7 @@ const checkIfFirstLaunch = async ( ): Promise<boolean> => {
 };
 
 const setCameraLaunched = ( boolean: boolean ) => {
-  AsyncStorage.setItem( KEYS.cameraLaunched, boolean.toString() );
+  void AsyncStorage.setItem( KEYS.cameraLaunched, boolean.toString() );
 };
 
 const checkIfCameraLaunched = async ( ): Promise<boolean> => {
@@ -97,7 +97,7 @@ const checkIfCameraLaunched = async ( ): Promise<boolean> => {
 };
 
 const setCardShown = ( ) => {
-  AsyncStorage.setItem( KEYS.cardShown, "true" );
+  void AsyncStorage.setItem( KEYS.cardShown, "true" );
 };
 
 const checkIfCardShown = async ( ): Promise<boolean> => {
@@ -124,7 +124,7 @@ export enum StoredRoutes {
 }
 
 const setRoute = ( route: StoredRoutes ) => {
-  AsyncStorage.setItem( KEYS.route, route );
+  void AsyncStorage.setItem( KEYS.route, route );
 };
 
 const isStoredRoute = ( route: string | null ): route is StoredRoutes => (
@@ -157,7 +157,7 @@ const getChallengeProgress = async (): Promise<number | null> => {
 };
 
 const setChallengesCompleted = ( challenges: string ): void => {
-  AsyncStorage.setItem( KEYS.challengesCompleted, challenges );
+  void AsyncStorage.setItem( KEYS.challengesCompleted, challenges );
 };
 
 // undefined when the count could not be read, so no completed challenge is shown
@@ -171,7 +171,7 @@ const getChallengesCompleted = async (): Promise<string | null | undefined> => {
 };
 
 const setBadgesEarned = ( badges: string ): void => {
-  AsyncStorage.setItem( KEYS.badgesEarned, badges );
+  void AsyncStorage.setItem( KEYS.badgesEarned, badges );
 };
 
 // undefined when the count could not be read, so no new badge is shown
@@ -205,7 +205,7 @@ const removeAccessToken = async ( ): Promise<boolean | void> => {
 };
 
 const savePostingSuccess = ( success: boolean ): void => {
-  AsyncStorage.setItem( KEYS.postingSuccess, success.toString() );
+  void AsyncStorage.setItem( KEYS.postingSuccess, success.toString() );
 };
 
 const fetchPostingSuccess = async ( ): Promise<string | boolean | null> => {
